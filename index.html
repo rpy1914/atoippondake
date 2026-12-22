@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071c22"><title>あと一本ダケ｜霧を晴らす連鎖パズル</title>
+<meta name="description" content="赤いきのこは偶数本。森に隠された色を取り戻そう。連鎖の仕組みから、通信を支えるLDPC符号の数学まで。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="あと一本ダケ">
+<meta property="og:title" content="あと一本ダケ｜霧を晴らす連鎖パズル">
+<meta property="og:description" content="赤は偶数本。結び目を重ねて、魔法なしで森を晴らせるかな？ ストーリー全7話と、毎日変わる一問。">
+<link rel="icon" sizes="any" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2060%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Crect%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%2213%22%20fill%3D%22%230c3439%22%2F%3E%3Cg%20transform%3D%22translate(4%204)%22%20fill%3D%22none%22%20stroke%3D%22%23fff3c0%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223.4%22%3E%3Cpath%20d%3D%22M4%2025C4%2016%2012%206%2022%206s18%2010%2018%2018Q22%2030%204%2025ZM16%2027q0%207-3%2014c4%204%2012%204%2016%201q-3-8-2-15M29%2038c3-12%2017-13%2020%200q-10%203-20%200Zm8%202-1%206h6l-1-6M43%204v10m-5-5h10M5%2033v6m-3-3h6%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2216%22%20r%3D%222.6%22%20fill%3D%22%23fff3c0%22%3E%3C%2Fcircle%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2219%22%20r%3D%223.2%22%20fill%3D%22%23fff3c0%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="./favicon.png">
+<link rel="canonical" href="https://rpy1914.github.io/atoippondake/">
+<meta property="og:url" content="https://rpy1914.github.io/atoippondake/">
+<meta property="og:image" content="https://rpy1914.github.io/atoippondake/ogp.png">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:image" content="https://rpy1914.github.io/atoippondake/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="あと一本ダケ。菌糸でつながった赤、青、霧のきのこ。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="あと一本ダケ｜霧を晴らす連鎖パズル">
+<meta name="twitter:description" content="同じきのこを2つずつ消して、霧があと一本だけになる組み合わせを探そう。">
+<style>
+:root{color-scheme:dark;--ink:#f6f4df;--leaf:#96edd1;--gold:#ffe5a0;--mist:#b8d1cd;--line:#b4eddf38;--slab:#102f34;--serif:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif CJK JP",serif}
+*{box-sizing:border-box}html{min-height:100%;background:#061b20;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans JP",Meiryo,sans-serif}body{margin:0;min-width:300px;font-size:15px;-webkit-tap-highlight-color:transparent}button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:none;padding:0;transition:background .2s,box-shadow .2s,transform .2s,color .2s}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:4px}button:active:not(:disabled){scale:.97}button:disabled{cursor:default}button,summary,a{user-select:none}a{color:var(--leaf);text-underline-offset:3px}strong,b{font-weight:700}svg{vertical-align:middle}p,h1,h2,h3{margin:0}p{line-height:1.85;text-wrap:pretty;overflow-wrap:anywhere}h1,h2,h3{font-family:var(--serif);text-wrap:balance}small{font-size:12px}button{font-weight:600}button svg.ico,.ico{width:1.33em;height:1.33em;flex-shrink:0;vertical-align:-.3em}.inline,.btn,.tabs button,.round,.bar,.controls,.tools,.brand,.nav,.stat,.checkdesc,.pager{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+#forest{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 34%,#236469 0%,#15434e 32%,#09272f 66%,#04141e 95%);z-index:-3}
+#forest>svg{width:100%;height:100%;position:absolute;inset:0}#forest:after{content:"";position:absolute;inset:0;background:linear-gradient(#02111885,transparent 30%,transparent 62%,#04161f80 88%,#04171eea),radial-gradient(ellipse,#0116200f 30%,#041a2354 100%)}
+@keyframes float{from{opacity:.15;translate:0 3px}to{opacity:.96;translate:7px -16px}}
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;box-shadow:0 0 6px 2px #c5fc7b70,0 0 16px 5px #c5fc7b38;background:#f7ffae;animation:float 3s ease-in-out infinite alternate}
+.shell{overflow-x:clip;min-height:100svh;display:flex;flex-direction:column;margin:auto;max-width:1480px;padding:0 clamp(16px,4vw,62px)}
+header{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:16px;min-height:88px;width:100%;padding:14px 0}.brand{font-family:var(--serif);color:#fff6d7;letter-spacing:.09em;font-size:clamp(17px,1.7vw,24px);font-weight:bold;justify-self:start;white-space:nowrap}.brand svg{width:46px;height:46px}
+.nav{border:1px solid var(--line);background:#061b2296;padding:4px;gap:3px;border-radius:50px}.nav button,.tabs button{font-size:14px;color:var(--mist);padding:10px 22px;border-radius:40px;white-space:nowrap}.nav [aria-pressed=true],.tabs [aria-pressed=true]{color:#fff6cf;background:#265553;box-shadow:inset 0 0 0 1px #b5ead43b}.tools{justify-self:end;gap:10px}.round{width:41px;height:41px;border-radius:50%;border:1px solid var(--line);background:#08232a80;color:#dcf3eb}.smallBtn{color:#d8eae5;font-size:13px;background:#0e303899;border:1px solid var(--line);border-radius:40px;padding:10px 16px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;text-align:center}
+.heading{z-index:1;position:relative;text-shadow:0 2px 10px #001920}.overline{font-size:13px;letter-spacing:.12em;color:var(--gold);min-height:32px}.overline:before,.overline:after{content:"";display:inline-block;width:48px;height:1px;vertical-align:middle;background:linear-gradient(90deg,transparent,#ffe5a0b3)}.overline:after{transform:scaleX(-1)}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:.14em;line-height:1.45;margin:3px 0 8px;color:#fffae8}#lead{font-size:clamp(14px,1.3vw,16px);color:#e3f2ec;letter-spacing:.035em;line-height:1.75}#lead b{color:var(--gold)}
+#board{width:min(810px,100%);height:clamp(270px,41vh,418px);position:relative;isolation:isolate;--m:clamp(86px,min(14vw,16vh),140px);margin:3px auto 3px;flex-shrink:0;user-select:none}#board.compact{--m:clamp(54px,min(10vw,11vh),89px);width:min(750px,100%);height:clamp(315px,43vh,450px)}#board.grid{--m:clamp(49px,min(9vw,9vh),74px);width:min(600px,100%);height:clamp(355px,46vh,490px);margin:12px 0}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wire{fill:none;stroke:#90e2c0;stroke-width:2.6;vector-effect:non-scaling-stroke;stroke-linecap:round;filter:drop-shadow(0 0 4px #79f7b9aa)}
+.wire.bright{stroke:#ffdb84;stroke-width:3;filter:drop-shadow(0 0 5px #ffcf6d)}.wire.dim{opacity:.25}.wire.fine{stroke-width:.9;opacity:.6}.wire.run{stroke:#fff7b3;stroke-dasharray:9 14;animation:travel 1s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-46}}
+.node,.knot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;isolation:isolate}.node{width:var(--m);height:var(--m);z-index:2;transition:opacity .25s}.node>svg{width:100%;height:100%;overflow:visible;transition:transform .25s;filter:drop-shadow(0 4px 7px #041a24b0)}.node:before{position:absolute;content:"";inset:-32%;border-radius:50%;z-index:-2;background:radial-gradient(closest-side,var(--glow),transparent)}.node.red{--glow:#ff694254}.node.blue{--glow:#62c6ff61}.node.fog{--glow:#bfeaff59}.node.dull{opacity:.52}
+.node .label{display:inline-flex;align-items:center;gap:5px;position:absolute;left:50%;bottom:-3px;transform:translate(-50%,50%);white-space:nowrap;font-size:14px;min-width:29px;justify-content:center;letter-spacing:.04em;font-family:Georgia,serif;font-weight:bold;color:white;text-shadow:0 1px 2px #001017;padding:3px 9px;background:#08252f;border:1px solid #739f9c;border-radius:25px;line-height:1.25}.label span{font:600 12px/1.25 sans-serif;color:#daeeec}.red .label{border-color:#ff9b82}.red .label span{color:#ffa68e}.blue .label{border-color:#84d2ff}.blue .label span{color:#8ed9ff}
+.node.chosen .label{background:#ffe495;color:#162622;border-color:#fff0cd;text-shadow:none}.node.chosen .label span{color:#24433e}
+.node.chosen:after{position:absolute;inset:-5%;content:"";border-radius:50%;border:1.7px dashed #fff3b7aa;z-index:-1;background:#fcda8312;box-shadow:0 0 27px #ffdd8a38;animation:breath 2.3s ease-in-out infinite alternate}
+@keyframes breath{to{opacity:.45;scale:.94}}.node.fresh svg{animation:pop .48s both}@keyframes pop{0%{transform:scale(.55) translateY(13px);opacity:.15}60%{transform:scale(1.1) translateY(-5px)}100%{transform:none}}
+.node .star{pointer-events:none;position:absolute;top:0;right:1%;color:var(--gold);font-size:18px;text-shadow:0 0 6px #ffb641}
+.knot{width:46px;height:46px;display:grid;place-items:center;color:#d6fff0;font:600 16px/1 Georgia,serif;z-index:3}.knot:before,.knot:after{content:"";position:absolute;inset:18%;border-radius:24%;transform:rotate(45deg);background:#0c4241;border:1.8px solid #96e2bc;box-shadow:0 0 12px #8dfcbe62;z-index:-1}.knot:after{inset:24%;background:none;box-shadow:none;border:1px solid #86d9b45e}.knot.active:before{background:#805022;border-color:var(--gold);box-shadow:0 0 17px #ffe89e91}.knot.active:after{border-color:#ffe6a099}.knot.active{color:#fff7cf}
+#under{width:min(690px,100%);display:flex;flex-direction:column;align-items:center;gap:10px;position:relative;z-index:4}.checkdesc{min-height:26px;font-size:13px;letter-spacing:.03em;color:#cde6df;gap:8px;flex-wrap:wrap;line-height:1.55;text-shadow:0 1px 3px #011}.checkdesc b{color:var(--gold)}.checkdesc .sep{color:#71a39d}
+.panel{width:min(590px,100%);padding:16px 24px 18px;border-radius:23px;border:1px solid #c0f3db40;background:linear-gradient(110deg,#103338f7,#0b272ef5);box-shadow:inset 0 1px #f8fcbd09,0 13px 40px #04121545}.question{font-size:17px;font-weight:bold;line-height:1.6;letter-spacing:.035em}.sub{font-size:13px;color:#c1dad6;line-height:1.65;margin-top:4px}.sub.wrong{color:#ffc6a5}.controls{gap:12px;margin-top:12px;flex-wrap:wrap}.controls:empty{display:none}.btn{font-size:15px;min-height:46px;border-radius:14px;padding:10px 22px;line-height:1.35;background:#194044;border:1px solid #aee9d344;color:#effff6;letter-spacing:.04em}.btn.primary{color:#173530;background:linear-gradient(#ffe8a7,#f8ce78);border-color:#ffe9b8;box-shadow:0 3px 15px #ffca7619}.btn.blue,.btn.red{font-size:17px;padding:5px 38px 5px 25px;gap:12px;color:#0b2935}.btn.red{background:linear-gradient(160deg,#ffbe93,#ff866e);border-color:#ffd6bd;color:#45191a}.btn.blue{background:linear-gradient(160deg,#9fe8ff,#62bafe);border-color:#baeaff}.btn>svg.mini{width:37px;height:37px}
+.bar{font-size:13px;gap:20px;color:#bfdbd5;flex-wrap:wrap}.bar button{min-height:34px}.bar button[disabled]{opacity:.45}.stat{gap:14px;font-size:13px}.stat b{font-size:17px;color:var(--gold);font-family:Georgia,serif}.stat span{white-space:nowrap}.stat .ico{margin-right:5px}#clock{font-variant-numeric:tabular-nums}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;color:#a0c0bb;font-size:12px;letter-spacing:.04em}footer .inline{gap:18px}footer button{padding:8px 0}footer span{white-space:nowrap}
+dialog{border:1px solid #416365;color:var(--ink);border-radius:25px;padding:0;box-shadow:0 18px 80px #0008;background:linear-gradient(145deg,#12393c,#0b272f 52%);max-width:min(670px,94vw);width:100%;max-height:90dvh;overscroll-behavior:contain;scrollbar-color:#537775 transparent}dialog::backdrop{background:#021016cd;backdrop-filter:blur(5px)}body:has(dialog[open]){overflow:hidden}
+.dhead{position:sticky;top:0;background:#123538fa;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:15px 25px 12px;border-bottom:1px solid var(--line)}h2{font-size:22px;letter-spacing:.06em}.dhead .round{width:35px;height:35px}
+#contents{padding:22px 30px 25px;line-height:1.8}#contents p{margin:10px 0;color:#dae8e4}#contents h3{margin:16px 0 6px;font-size:21px;line-height:1.55;color:#fff3c4}#contents h3:first-child{margin-top:0}#contents strong,#contents b{color:var(--gold)}#contents .small{color:#b8d5cf;font-size:13px}#contents ul{padding-left:1.35em}li{margin-bottom:7px}
+.tabs{display:flex;justify-content:space-around;background:#041f26;border-radius:14px;padding:4px;gap:3px;margin-bottom:18px}.tabs button{flex:1;padding:8px 4px;border-radius:10px}
+.paper{background:#071f26;border-radius:15px;border:1px solid #afd4c926;padding:16px;margin:16px 0}.paper p:first-child{margin-top:0!important}.paper p:last-child{margin-bottom:0!important}.pager{justify-content:space-between;width:100%;margin-top:16px;gap:8px}.pager .btn,.paper .btn{padding:9px 16px;font-size:14px;min-height:40px}.stepRow{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.09em;color:var(--leaf);align-items:center}.stepRow button{color:#e6fff9;text-decoration:underline;text-underline-offset:4px}
+.tag,.chip{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:35px;padding:4px 8px;border-radius:10px;background:#22444c;border:1px solid #44676b;font-weight:600;line-height:1.5;color:white;font-size:14px}.tag.r,.chip.r{background:#542f2d;color:#ffc2ab;border-color:#e38c77}.tag.b,.chip.b{background:#113d59;color:#9fdcff;border-color:#5696c8}.chip[aria-pressed=true],.stage.here,.rowpick.selected,.cell.selected{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);color:var(--gold)}.tag.u{color:#cfdfdf}.examples,.trail,.chips,.toggle{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:10px 0}.trail{gap:7px}.trail i{font-style:normal;color:#8db7b4}.trail button{border-radius:8px;padding:5px 9px;background:#1e4246}.trail button.now{background:#ffe3a0;color:#0e3230}.trail button.spell:before{content:"✦ ";color:#f4bd51}
+.center{text-align:center}.matrix{border-spacing:3px;table-layout:fixed;margin:12px auto;width:min(100%,490px);font:15px/1.1 Georgia,serif;text-align:center}.matrix td{border-radius:5px;background:#153239;color:#9bb8ba;padding:7px 0}.matrix th{font-weight:400;padding:2px}.matrix td.on{background:#255a54;color:#d4ffdd;font-weight:bold}.matrix tr.hi td.on{background:#7b5724;color:#fff3be}.rowpick{width:100%;min-height:32px;border-radius:5px;border:1px solid var(--line);background:#163d40}.equation{padding:11px;text-align:center;border-radius:11px;color:#ffe4a1;background:#031e25;font:17px/1.65 Georgia,var(--serif);overflow-wrap:anywhere}.stage{display:flex;align-items:center;justify-content:start;gap:15px;background:#0c262c;border-radius:13px;margin:8px 0;padding:12px 16px;border:1px solid #4f71744d;width:100%;text-align:left}.stage em{margin-left:auto;color:#abefce;font-size:12px;font-style:normal}.stage span{color:#a6c7bc;font-size:13px}.cell{display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;border-radius:8px;background:#154148;border:1px solid var(--line);font:600 16px/1.6 Georgia;padding:3px 0}.cell small{color:#b6dbd3}.cell.gap{color:#ffd88d;background:#56472f}.bits{display:flex;gap:4px;justify-content:center}.bits span{font:17px/1.5 monospace;flex:1;text-align:center;background:#173a40;border-radius:6px;padding:4px 0}.bits .fixed{color:#8bfcd3}.bits .lost{color:var(--gold)}.explore{margin:15px 0;padding-top:12px;border-top:1px solid var(--line)}summary{cursor:pointer;color:#b8f2db;font-weight:bold;margin:10px 0}details p{font-size:14px}.hidden{display:none!important}
+@media(hover:hover){.btn:hover,.round:hover,.smallBtn:hover,.chip:hover,.stage:hover,.cell:hover,.rowpick:hover,.nav button:hover,.tabs button:hover,.trail button:hover{filter:brightness(1.16);box-shadow:0 0 0 1px #f0ffcb99}.node:not(:disabled):hover svg{transform:translateY(-5px) scale(1.07)}.knot:hover:before{border-color:var(--gold)}.bar button:hover,footer button:hover,.overline:hover{color:#fff1b9}}
+@media(max-width:840px){.shell{padding:0 18px}.brand{font-size:18px;letter-spacing:.04em;gap:5px}.brand svg{width:34px}.nav button{padding:10px 13px}.tools{gap:7px}.round{width:36px;height:36px}.smallBtn{padding:9px}.tools span{display:none}.panel{padding:14px}.bar{gap:14px}}
+@media(max-width:690px){
+.shell{padding:0 13px}header{grid-template-columns:1fr auto;gap:5px;padding:8px 2px 7px}.brand svg{height:38px}.nav{grid-column:1/-1;grid-row:2;justify-self:center;gap:2px;padding:3px}.nav button{font-size:13px;padding:9px 16px}.tools .smallBtn{font-size:12px;padding:8px 10px}.tools span{display:inline}.heading{margin-top:4px}h1{font-size:25px;letter-spacing:.09em;margin:1px 0 5px}.overline{font-size:12px;min-height:28px}#lead{font-size:13px;line-height:1.65;letter-spacing:0}#lead .soft{display:block}
+#board{height:clamp(235px,34svh,355px);--m:clamp(71px,22vw,110px);margin:0}#board.compact{--m:clamp(51px,13.5vw,82px);height:clamp(280px,38svh,400px);margin:4px 0 8px}#board.grid{--m:clamp(46px,12.6vw,69px);height:clamp(293px,40svh,410px);margin:8px 0 13px}
+.knot{width:40px;height:40px;font-size:14px}.compact .knot{width:36px;height:36px;font-size:13px}.node .label{font-size:13px;gap:3px;min-width:24px;padding:2px 6px;bottom:-3px}.node .label span{font-size:11px}.compact .node .label{bottom:0;padding:1px 6px;font-size:12px}.compact .node .label span{display:none}.compact .knot:before{inset:16%}
+#under{gap:7px}.checkdesc{font-size:12px;gap:5px;line-height:1.55;min-height:21px}.panel{border-radius:19px;padding:13px 10px 14px}.question{font-size:15px;letter-spacing:0}.sub,.stat{font-size:12px}.controls{margin-top:10px;gap:8px}.btn{font-size:14px;letter-spacing:0;padding:10px 15px;min-height:43px}.btn.red,.btn.blue{padding:4px 28px 4px 16px;font-size:16px;gap:7px}.bar{gap:17px;font-size:12px}.bar .inline{gap:5px}.stat{gap:10px}.stat b{font-size:15px}
+footer{flex-direction:column;justify-content:center;gap:1px;padding:8px 0 14px;font-size:11px}footer .inline{gap:18px}footer button{font-size:12px}#contents{padding:17px;font-size:14px}.dhead{padding:11px 16px}h2{font-size:19px}#contents h3{font-size:19px}.paper{padding:12px}.tabs button{font-size:13px}.stage{gap:10px;font-size:14px;padding:11px}.matrix{font-size:13px;border-spacing:2px}.chip,.tag{font-size:13px;min-width:29px;padding:4px 6px}.chips{gap:4px}.stat .ico{margin-right:3px}
+}
+@media(max-width:365px){.tools span{display:none}.bar{gap:11px}.bar .ico{display:none}.btn{padding:9px 12px}.btn.red,.btn.blue{padding:5px 21px 5px 12px}.stage em{font-size:10px}.stat{gap:7px}.stat .ico{display:none}.pager .btn{padding:8px 10px}.compact .node .label{bottom:2px}.shell{padding:0 10px}}
+@media(min-width:691px) and (max-height:790px){header{min-height:64px;padding:9px 0}h1{font-size:29px;margin:0 0 3px}#board{height:36vh}#board.compact{height:39vh}#board.grid{height:42vh;min-height:320px}.panel{padding:12px 20px}footer{min-height:50px}#under{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.helpIcon{width:62px;height:65px}#contents .smallBtn{line-height:1.3}#sharemsg:empty{display:none}.stat{font-weight:500}.stepRow{font-variant-numeric:tabular-nums}
+@media(max-width:690px){#lead{max-width:30em;text-wrap:balance}.spark{scale:.64!important}#forest>svg{width:137%;left:-18%}.sub{text-wrap:balance}#board.compact{--m:clamp(50px,15vw,82px)}#board.grid{--m:clamp(46px,13vw,69px)}.grid .knot{width:34px;height:34px}.grid .knot:before{inset:17%}.grid .knot:after{inset:24%}}
+@media(min-width:691px) and (min-height:791px) and (max-height:870px){header{min-height:72px;padding:8px 0}#board{height:38vh}#board.compact{height:39vh}#board.grid{height:41vh;min-height:320px}#under{gap:7px}footer{min-height:52px}h1{font-size:32px} .panel{padding:13px 22px}}
+
+#forest{--light:0}
+#forest:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 53% 28%,#fff0b9 0%,#ffdf93 10%,#76cbb4 33%,#417b77 56%,#0a272f 84%);opacity:calc(var(--light)*.74);transition:opacity 1.1s}
+#forest>svg{transition:filter 1.2s;filter:brightness(calc(1 + var(--light)*.45))}#forest:after{transition:background 1s}
+#forest.sunrise:after{background:linear-gradient(#021118a8,transparent 41%,transparent 60%,#04161f84 85%,#04171eea),radial-gradient(ellipse at 50% 28%,#18414042,#00182115 49%,#05162045)}
+#forest.sunrise .spark{box-shadow:0 0 10px 3px #ffe4a860,0 0 18px 5px #fff2ba47}
+.heading,#inspect{text-shadow:0 1px 5px #001516,0 0 12px #001f25}
+#inspect{line-height:1.6;letter-spacing:.01em}
+.knot.cleared:not(.active){opacity:.65}.knot.single:before{box-shadow:0 0 16px #ffd35edb;border-color:var(--gold)}
+.knot.active:before{background:#835422;border-color:#ffebae;box-shadow:0 0 15px #ffe78499}.knot.active{color:#fffde8}
+.wire.bright{stroke:#ffdc82;filter:drop-shadow(0 0 4px #ec9822)}.wire.dim{opacity:.42}
+#score:not(:empty){padding-bottom:8px;border-bottom:1px solid #b9e9d72b;margin-bottom:9px}
+.stat{font-size:14px;letter-spacing:.02em;gap:18px}.phase,.goal span{font-size:12px;color:var(--leaf);font-weight:bold}.goal{font-size:12px;color:var(--mist);margin:3px auto 0;line-height:1.5}
+#storageNote{font-size:12px;color:#ffdfa9}#storageNote:empty{display:none}
+.stat #clock{font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;vertical-align:middle}
+.sr-only{border:0;clip-path:inset(50%);width:1px;height:1px;position:absolute;white-space:nowrap;overflow:hidden}
+.node .star.mind{color:#deffcc;background:#134834;border:1px solid #91eabc;width:22px;line-height:20px;text-align:center;border-radius:50%;font-size:13px;text-shadow:none}
+.trail button.proved:before{content:"✓ ";color:#91fdd5}.trail button.proved.now:before{color:#183c32}
+.btn.declare{padding:10px 22px;font-size:16px}.btn.cast{color:#f9e4a2}.btn.declare:before{content:"";width:10px;height:10px;background:currentColor;border-radius:50%}.btn.declare.blue:before{border-radius:3px;rotate:45deg}
+.results{font-size:13px;border-collapse:collapse;text-align:center;width:100%;line-height:1.65;font-variant-numeric:tabular-nums;margin:7px 0 0}
+.results th,.results td{padding:3px}.results thead{color:#aed5cd;font-size:12px}.results tbody tr{border-top:1px solid #acd7c328}.results tbody tr:first-child{color:#ffedb2}.results th:first-child{text-align:left}
+#console.ending:has(.results){padding:12px 20px}
+@media(max-width:690px){
+.stat{font-size:12px;gap:10px}.stat .ico{display:none}.stat b{font-size:15px}.stat #clock{font-size:13px}
+#board.grid{height:clamp(272px,36svh,394px)}.goal{font-size:11px}
+#under{gap:5px}.bar{gap:15px}.btn.declare,.btn.cast{padding:8px 11px;gap:6px;font-size:14px}
+#console.ending:has(.results){padding:10px}.results thead,.results{font-size:11px}.results th,.results td{padding:4px 1px}
+#console:has(#score:not(:empty)){padding:10px 9px 11px}#score:not(:empty){padding-bottom:6px;margin-bottom:6px}
+#inspect{font-size:12px}
+.controls{margin-top:8px}
+}
+@media(max-width:370px){.stat{gap:7px;font-size:11px}.stat .phase{font-size:10px}.bar{gap:11px}.btn.declare,.btn.cast{padding:8px 9px;font-size:13px}.btn.declare:before{display:none}.btn.cast .ico{display:none}.bar .ico{display:none}.results thead,.results{font-size:10px}}
+@media(max-height:820px) and (min-width:691px){#board.grid{height:clamp(299px,39vh,328px);min-height:295px}#console:has(#score:not(:empty)){padding:10px 16px}#actions .controls{margin-top:8px}.goal{margin-top:1px}#score:not(:empty){margin-bottom:5px;padding-bottom:5px}}
+
+#board.grid{margin-bottom:17px}
+@media(max-width:690px){#board.grid{margin-bottom:11px}.bar{padding-top:1px}}
+@media(max-width:360px) and (max-height:760px){#board.grid{min-height:267px;height:267px}#board.compact:not(.grid){height:267px;min-height:267px}#lead{font-size:12px}h1{font-size:23px}}
+
+/* 選んだ式に残るきのこ・消えるきのこ */
+.knot{width:52px;height:52px;touch-action:manipulation}.knot>span{display:block;pointer-events:none}
+.knot.selected:before{background:#a96826;box-shadow:0 0 17px #fee487b3;outline:1px solid #f7e5a8;outline-offset:3px}
+.knot i{display:grid;place-items:center;position:absolute;right:-1px;top:0;font:bold 11px/1 sans-serif;color:#133b30;background:#ffe399;width:17px;height:17px;border-radius:50%;font-style:normal;box-shadow:0 1px 4px #001c25b5;pointer-events:none}
+.node.gone>svg,.node.gone .label{opacity:.23;filter:grayscale(1)}.node.gone:before{background:none}.wire.paired{stroke:#eff3d4;opacity:.46;stroke-dasharray:4 5;filter:none;stroke-width:1.8}.wire.fine.paired{opacity:.13}
+.node.gone .cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;width:27px;height:27px;background:#112a31e0;border:1px solid #d1e2d5;color:#dbeae0;font:20px/1 Arial,sans-serif}.node.keep:after{content:"";position:absolute;inset:-4%;border-radius:50%;border:1.5px solid #ffecafcc;box-shadow:0 0 16px #fcd46666;z-index:-1}
+.node.keep .label{color:#fff4c4;border-color:#ffe29f}.node.target:after{background:#ffe58c38;box-shadow:0 0 22px #f9d470ab;border:2px solid #ffeb96}.node.target .label{background:#ffe39a;color:#102b31;text-shadow:none}
+.stat small{font-size:12px;color:#bfdbd6}.assisted{font-size:11px;display:inline-block;margin-left:9px;color:#ffd990}#score:not(:empty){display:flex;justify-content:center;align-items:center;flex-wrap:wrap;row-gap:3px}
+#actions .sub:has(.tokens){margin:6px auto 0}.tokens{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.token{display:inline-flex;min-height:24px;align-items:center;padding:2px 8px;border-radius:7px;border:1px solid #557576;background:#21444b;font-size:13px;line-height:1.3;font-weight:bold}.token.ruby{color:#ffbba7;border-color:#cc8375;background:#583332}.token.sky{color:#a1dbff;border-color:#599dcc;background:#164464}.token.mist{color:#fff0bb}.btn.prove{padding:3px 22px 3px 12px;gap:7px}.btn.prove svg{width:35px;height:35px}.btn.undo{font-size:13px;padding:9px 17px}
+.struck{color:#ddece6}#inspect b{overflow-wrap:anywhere}#inspect{font-size:13px}#console.choosing{border-color:#e3d39a75}
+#board.compact{margin-bottom:15px}
+body:not(.complete) .panel{min-height:167px;display:flex;flex-direction:column;justify-content:center}
+body:not(.complete) #actions .controls{margin-top:10px}
+body:not(.complete) .panel:has(.prove) .question{font-size:15px}
+body:not(.complete) .panel:has(.prove) #score{margin-bottom:4px;padding-bottom:4px}
+#under{z-index:6}.knot.single:not(.selected):not(.active):before{border-color:#ffedac;box-shadow:0 0 19px #ffd97caa;background:#6b5225}
+@media(max-width:690px){
+#board .knot{width:44px;height:44px}#board.compact .knot{width:41px;height:41px}#board.compact .knot:before{inset:20%}#board.compact .knot:after{inset:26%}.knot i{width:14px;height:14px;top:0;right:0;font-size:10px}
+#inspect{font-size:12px;line-height:1.4;min-height:20px}#under{gap:4px}
+.stat{gap:11px}.stat small{font-size:10px}.stat b{font-size:14px}.assisted{display:block;flex-basis:100%;font-size:10px;line-height:1.05}
+#console:not(.ending){min-height:153px;padding:9px 8px;border-radius:17px}.btn.prove{padding:3px 12px 3px 7px}.btn.prove svg{width:31px;height:31px}.btn.undo{padding:8px 13px;font-size:12px}
+.tokens{gap:4px}.token{min-height:20px;font-size:12px;padding:2px 6px}
+#board.compact{margin-bottom:9px}#board.grid{height:clamp(267px,36dvh,400px);margin-bottom:11px}
+body:not(.complete) #actions .controls{margin-top:7px}
+#actions .question{font-size:15px;line-height:1.4}#actions .sub{line-height:1.55}
+body:not(.complete) #under{position:sticky;bottom:0;padding:3px 0 max(3px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#062026b0 20%,#041b22ea 90%,transparent);border-radius:15px}
+}
+@media(max-width:690px) and (max-height:755px){
+ header{min-height:0;padding:4px 2px;gap:1px}.brand{font-size:16px}.brand svg{height:30px;width:30px}.nav{padding:2px}.nav button{padding:6px 14px;font-size:12px}.tools .round{width:33px;height:33px}.tools .smallBtn{padding:6px 10px}
+ .overline{min-height:24px;font-size:11px}.heading{margin-top:0}h1{font-size:22px;line-height:1.35;margin:0 0 3px}#lead{font-size:12px;line-height:1.45}
+ #board{height:clamp(192px,32dvh,250px)}
+ #board.compact:not(.grid),#board.grid{height:clamp(222px,calc(100dvh - 383px),290px);min-height:222px;--m:clamp(44px,min(13vw,7.5dvh),62px);margin:1px 0 10px}
+ #board.compact .knot{width:39px;height:39px}
+ #under{gap:2px}#console:not(.ending){min-height:139px;padding:7px}
+ #score:not(:empty){padding-bottom:4px;margin-bottom:5px}.bar button{min-height:32px}.stat{gap:9px;font-size:11px}.stat b{font-size:13px}
+ #actions .question{font-size:14px!important}#actions .sub{font-size:12px;margin-top:3px;line-height:1.4}
+ #actions .controls{gap:7px;margin-top:5px!important}#actions .btn{min-height:39px}#inspect{font-size:11.5px}footer{padding:4px 0 9px;min-height:54px}
+ #console.ending:has(.results){padding:7px 9px}.results th,.results td{padding:2px 1px}.results{margin:4px 0 0}
+ #actions .sub:has(.tokens){margin-top:4px}.token{min-height:18px;font-size:11px}
+}
+@media(max-width:365px){.stat{gap:7px}.token{padding:1px 5px}.bar{gap:13px}#inspect{font-size:11px}}
+@media(max-height:600px) and (min-width:691px){body:not(.complete) #under{position:sticky;bottom:0;background:#052127;border-radius:17px;gap:2px}#console:not(.ending){min-height:134px;padding:8px}#board.grid{min-height:255px}#board.compact{min-height:241px}}
+
+@media(max-width:690px) and (max-height:613px){
+ header{grid-template-columns:auto 1fr auto;gap:3px;padding:3px 0}.brand{font-size:0;gap:0;letter-spacing:0}.brand svg{width:27px;height:29px}
+ .nav{grid-area:1/2}.nav button{padding:7px 9px;font-size:12px}.nav .ico,.tools span{display:none}.tools{gap:4px}.tools .smallBtn{padding:7px}
+ #lead{font-size:12px;line-height:1.35}.overline{min-height:23px;font-size:10.5px}h1{font-size:19px}
+ #board.compact:not(.grid),#board.grid{min-height:208px;height:clamp(208px,calc(100dvh - 354px),256px);margin-bottom:13px}
+ #console:not(.ending){min-height:126px;padding:6px 4px}#under{gap:1px}.bar button{min-height:31px}.bar{font-size:12px}
+ #actions .controls .btn{min-height:38px}#actions .question{font-size:13px!important}body:not(.complete) .panel:has(.prove) #score,#score:not(:empty){padding-bottom:3px;margin-bottom:3px}
+ #actions .sub{font-size:11.5px}#inspect{min-height:18px;font-size:11px;letter-spacing:0}#actions .controls{margin-top:4px!important}
+}
+@media(max-height:530px){
+ body:not(.complete) #under{display:contents}
+ body:not(.complete) #console.choosing:has(.prove),body:not(.complete) #console:has([data-act="cast"]){position:sticky;z-index:6;bottom:0;background:#092a2f}
+ body:not(.complete) #console:has(.prove) #score,body:not(.complete) #console:has([data-act="cast"]) #score{display:none}
+ body:not(.complete) #console:has(.prove),body:not(.complete) #console:has([data-act="cast"]){min-height:0}
+ #inspect{margin:2px auto 5px}
+}
+@media(max-width:690px){
+ #inspect.long .struck{display:none}
+ #inspect.long b{font-size:11px;letter-spacing:0}
+ #score .assisted{flex-basis:auto}
+ #score:has(.assisted) .stat{gap:7px}
+}
+@media(max-width:455px){#score:has(.assisted) .stat .phase{display:none}}
+@media(max-width:370px){#score:has(.assisted) .stat span.maxchain{display:none}}
+</style></head><body>
+<div id="forest" aria-hidden="true"></div>
+<svg id="defs" aria-hidden="true" width="0" height="0" style="position:absolute"><defs></defs></svg>
+<div class="shell">
+<header><div class="brand"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 25C4 16 12 6 22 6s18 10 18 18Q22 30 4 25ZM16 27q0 7-3 14c4 4 12 4 16 1q-3-8-2-15M29 38c3-12 17-13 20 0q-10 3-20 0Zm8 2-1 6h6l-1-6M43 4v10m-5-5h10M5 33v6m-3-3h6"/><circle cx="15" cy="16" r="2.6" fill="currentColor"/><circle cx="26" cy="19" r="3.2" fill="currentColor"/></svg>あと一本ダケ</div>
+<nav class="nav" aria-label="遊び方を選ぶ"><button id="story" data-act="story"></button><button id="today" data-act="today"></button></nav>
+<div class="tools"><button class="round" id="sound" data-act="sound"></button><button class="smallBtn inline" id="help" data-act="help" aria-label="遊び方"></button></div></header>
+<main><div class="heading"><div id="chapter"></div><h1 id="title"></h1><p id="lead"></p></div><div id="board" aria-label="きのこと結び目の盤面" role="group"></div>
+<div id="under"><div id="inspect" class="checkdesc"></div><section class="panel" id="console"><div id="score"></div><div id="actions"></div></section><div id="voice" class="sr-only" role="status" aria-atomic="true"></div><div class="bar" id="bar"></div></div><div id="storageNote" class="small"></div></main>
+<footer><div class="inline" id="links"></div><span>きのこ × 符号理論　｜　制作　R.S</span></footer></div>
+<dialog id="modal" aria-labelledby="dtitle"><div class="dhead"><h2 id="dtitle"></h2><button class="round" id="close" data-act="close" aria-label="閉じる"></button></div><article id="contents"></article></dialog>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id), abc='ABCDEFGHI', ix=c=>abc.indexOf(c), col=v=>['青','赤'][v]||'？', cls=v=>['b','r'][v]||'u';
+const paths={
+book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+day:'M5 5h14q2 0 2 2v13H3V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
+audio:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9q0-3 3-3c4 0 4 4 1 5.5q-1 .5-1 2M12 17v.1',
+x:'M6 6l12 12M18 6 6 18',reset:'M3 4v6h6M4 9a9 9 0 1 1 1 9',next:'M4 12h15m-6-6 6 6-6 6',down:'M5 9l7 7 7-7',list:'M8 6h13M8 12h13M8 18h13M3 6h.3M3 12h.3M3 18h.3',
+hint:'M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7zM9 19h6m-5 3h4',wand:'M2 19 15 6l3 3L5 22zM11 10l3 3M7 3v4M5 5h4m10 8v6m-3-3h6M19 1v4m-2-2h4',
+chain:'M10 14q-4-4 1-9l1-1a5.5 5.5 0 0 1 8 8l-2 2M14 10q4 4-1 9l-1 1a5.5 5.5 0 0 1-8-8l2-2',
+time:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+share:'M12 16V3m-5 5 5-5 5 5M5 11H3v10h18V11h-2',
+spark:'M10 3Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-10zM19 2v6m-3-3h6'};
+function icon(name){return '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true" stroke-width="1.75" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[name]+'"/></svg>'}
+function drawArt(){
+const grad=(id,colors,radial)=>'<'+(radial?'radialGradient cx="36%" cy="21%" r="83%"':'linearGradient x1="0" y1="0" x2="0" y2="1"')+' id="'+id+'">'+colors.split(' ').map((c,i,a)=>'<stop offset="'+i/(a.length-1)+'" stop-color="#'+c+'"/>').join('')+'</'+(radial?'radialGradient':'linearGradient')+'>';
+let defs=grad('stem','fffbdc f8e6b6 cca572',true)+grad('frill','ffda9b fde0a6 b77652',true)+grad('red','ffb07d ff614c e43839 ab2037',true)+grad('blue','a8f7ff 54c6ff 3487f1 3f49ba',true)+grad('fog','d7eded 99c1c7 6c8caa 415d77',true)+grad('moss','8fce73 3a805d 194d45',true);
+const redcap='M7 55C5 47 11 36 22 24Q35 9 50 8C70 6 87 28 94 48Q98 60 84 61Q52 54 25 61Q11 64 7 55Z';
+const bluecap='M6 52Q9 40 26 28C36 21 41 7 52 7C66 7 71 25 79 31Q95 45 94 54Q92 62 79 60Q50 55 19 61Q5 62 6 52Z';
+for(const type of ['red','blue','fog']){
+let fog=type==='fog',red=type==='red',cap=type==='blue'?bluecap:redcap;
+let dots=red?'<g fill="#fff4c1"><ellipse cx="26" cy="36" rx="8.5" ry="6" transform="rotate(-43 26 36)"/><ellipse cx="50" cy="20" rx="7.8" ry="5.2"/><ellipse cx="68" cy="37" rx="8" ry="7" transform="rotate(22 68 37)"/><circle cx="43" cy="47" r="4.4"/><ellipse cx="85" cy="49" rx="3" ry="4.4" transform="rotate(-24 85 49)"/><circle cx="15" cy="51" r="3.2"/></g>':type==='blue'?'<g fill="#d2faff"><path d="M44 18Q38 38 13 53Q29 37 44 18M53 19Q57 40 51 52Q47 45 53 19M65 24Q84 41 86 51Q70 43 65 24"/><circle cx="32" cy="46" r="3"/><circle cx="68" cy="48" r="3"/></g>':'<path d="M41 29C42 15 66 17 61 31C60 36 50 36 50 43" fill="none" stroke="#f3ffff" stroke-linecap="round" stroke-width="6"/><circle cx="50" cy="52" r="3.4" fill="white"/>';
+let gills='';for(let j=0;j<14;j++)gills+='<path d="M50 56L'+(11+j*6)+' '+(58+9*Math.sin(j/13*Math.PI))+'"/>';
+defs+='<symbol id="m-'+type+'" viewBox="0 0 100 108"><ellipse cx="50" cy="96" rx="45" ry="8" fill="#06181f" opacity=".6"/><path fill="url(#moss)" d="M6 97q4-8 12-7 2-9 12-5 10-11 19 1 16-8 22 1 15-7 20 7c0 11-76 12-85 3z"/><path d="M22 94q-10-8-10-16 10 2 12 12 0-16 8-16 2 11-10 20m56-3q-4-12 4-17 3 5 0 13 5-6 12-5-3 8-16 9" fill="#76ca8b"/>'
++'<ellipse cx="50" cy="56" rx="43" ry="13" fill="'+(fog?'#9fbacf':'url(#frill)')+'"/><g stroke="#7d473a" opacity=".45" stroke-width="1.5">'+gills+'</g><path d="M39 54C41 67 28 82 33 91C37 100 64 99 68 90C71 81 59 66 61 54Z" fill="'+(fog?'#b8d0d8':'url(#stem)')+'"/><path d="M39 57Q39 62 37 68Q53 63 63 70L61 56" fill="#763648" opacity=".24"/>'
++(fog?'':'<g fill="#3b2a33"><ellipse cx="43" cy="76" rx="2.15" ry="3.1"/><ellipse cx="57" cy="76" rx="2.15" ry="3.1"/></g><path d="M48 80q2 2 4 0" fill="none" stroke="#4a3330" stroke-width="1.3" stroke-linecap="round"/><g fill="#f59181" opacity=".75"><ellipse cx="39" cy="81" rx="3.4" ry="1.7"/><ellipse cx="61" cy="81" rx="3.4" ry="1.7"/></g>')
++'<path d="'+cap+'" fill="url(#'+type+')" stroke="'+(red?'#ffc18b':fog?'#e1ffff':'#a3f7ff')+'" stroke-width="1.5"/><path d="M17 38Q43-7 75 24Q47 4 17 38" fill="white" opacity=".38"/>'+dots+(fog?'<g fill="none" stroke="#d6f7ff" opacity=".74" stroke-linecap="round"><path d="M4 73Q24 66 47 73T91 71" stroke-width="5"/><path d="M14 83Q34 78 59 84T99 80" stroke-width="4"/><path d="M29 90Q47 87 72 91" stroke-width="3.4"/></g>':'')+'</symbol>';
+}
+$('defs').firstElementChild.innerHTML=defs;
+let rng=2319;const rnd=()=>((rng=rng*16807%2147483647)/2147483647),r=(n)=>Math.round(rnd()*n);
+let sky='<svg viewBox="0 0 1440 940" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="shaft" x2=".24" y2=".9"><stop stop-color="#96fadb" stop-opacity=".33"/><stop offset="1" stop-color="#87d6b8" stop-opacity="0"/></linearGradient><linearGradient id="trunk"><stop stop-color="#041920"/><stop offset=".73" stop-color="#08252a"/><stop offset="1" stop-color="#124041"/></linearGradient></defs>';
+for(let i=0;i<36;i++){let x=r(1470),w=10+r(42),a=r(90)-45;sky+='<path d="M'+x+' -20q'+a+' 431 '+(a-10)+' 840h'+(w+12)+'q-18-510 '+(-a)+'-840ZM'+(x+w/2)+' 220l'+(r(300)-150)+' -232L'+(x+w)+' 185Z" fill="#031b29" opacity="'+(.04+rnd()*.17)+'"/>'}
+for(let i=0;i<8;i++){let x=340+r(960);sky+='<path d="M'+x+' -40l'+(12+r(125))+' 0 -550 810h-190z" fill="url(#shaft)" opacity=".26"/>'}
+const leaf=(x,y,a,s,c)=>'<path transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" d="M0 0Q-25-31 1-65Q23-28 0 0" fill="'+c+'"/>';
+function fern(x,y,a,s,c){let f='<g transform="translate('+x+' '+y+') rotate('+a+') scale('+s+')" fill="'+c+'"><path d="M0 0Q-8-75 7-150Q-4-61 3 0"/>';for(let j=0;j<10;j++){let t=1-j*.075;for(let k of [-1,1])f+='<path transform="translate('+Math.round(j*j*.11-3)+' '+(-13*j-13)+') scale('+t*k+' '+t+')" d="M0 0Q39 0 45-28Q36-22 28-24L30-21Q6-20 0 0"/>'}return f+leaf(5,-132,12,.43,c)+'</g>'}
+for(let side of [0,1]){
+sky+='<g transform="'+(side?'translate(1440 0) scale(-1 1)':'')+'">';
+for(let j=0;j<4;j++){let x=360-j*124+r(48),w=68+j*24;sky+='<g opacity="'+(.24+j*.22)+'" transform="translate('+x+' '+(-r(95))+') scale('+(w/110)+' 1)"><path d="M0-40H116C74 127 152 225 101 419Q84 750 253 860H-91Q101 534 0-40" fill="url(#trunk)"/><path d="M93 289Q128 169 206 138T360-25Q295 139 217 151Q132 199 91 358" fill="#08252a"/><path d="M85 409Q49 273 86 94M65 470Q30 686 7 742" fill="none" stroke="#327b62" stroke-width="3" opacity=".27"/></g>'}
+for(let j=0;j<16;j++){let x=r(465)-50,y=r(150)-65-Math.max(0,x-210)*.46;sky+='<ellipse cx="'+x+'" cy="'+y+'" rx="139" ry="84" fill="#02151e" opacity=".68"/>';for(let k=0;k<8;k++)sky+=leaf(x+r(176)-85,y+61,95+r(141),.4+rnd(),k%2?'#08212b':'#09272c')}
+for(let j=0;j<3;j++){let y=575+j*106;sky+='<path d="M0 '+y+'Q260 '+(y+61)+' 770 '+(y+137)+'V966H0Z" fill="'+['#143d3b','#0c3132','#042329'][j]+'"/>';for(let k=0;k<31;k++){let x=r(709);sky+=fern(x,y+x*.19+40,r(140)-70,.2+rnd()*.64,['#15443f','#0c3331','#07272a'][j])}}
+for(let j=0;j<7;j++){let x=26+r(265),y=657+r(171),h=19+r(61);sky+='<g transform="translate('+x+' '+y+') scale('+h/75+')" opacity=".8"><circle cy="-29" r="50" fill="#88ece6" opacity=".045"/><path d="M-5 3Q1-4-2-35L5-36Q3-10 8 3" fill="#61b19d"/><path d="M-30-32Q-1-78 30-33Q9-24-30-32" fill="'+(j%2?'#a7dd91':'#4ccaca')+'"/></g>'}
+for(let j=0;j<18;j++){let x=r(360);sky+=fern(x,811+r(137),r(119)-46,.35+rnd()*1.2,j%2?'#0d4138':'#082329')}
+sky+='</g>'}
+sky+='</svg>';
+for(let i=0;i<95;i++)sky+='<i class="spark" style="left:'+r(100)+'%;top:'+r(100)+'%;scale:'+(rnd()*.9+.22)+';animation-delay:-'+r(8)+'s;animation-duration:'+(r(5)+2)+'s"></i>';
+$('forest').innerHTML=sky;const fitForest=()=>$('forest').firstElementChild.setAttribute('preserveAspectRatio',innerWidth<691?'none':'xMidYMid slice');fitForest();addEventListener('resize',fitForest);
+}
+function sprite(type,mini=''){return '<svg viewBox="0 0 100 108" class="'+mini+'" aria-hidden="true"><use href="#m-'+type+'"/></svg>'}
+drawArt();
+
+
+
+function puzzleDay(seed) {
+  const letters='ABCDEFGHI', grid=[...letters].map((_,i)=>[14+36*(i%3),12+38*Math.floor(i/3)]);
+  const squares=['ABDE','BCEF','DEGH','EFHI'];
+  const midpoint=(r,j)=>{
+    const s=squares[j]||r, a=grid[letters.indexOf(s[0])], b=grid[letters.indexOf(s[s.length-1])];
+    return [(a[0]+b[0])/2,(a[1]+b[1])/2];
+  };
+
+  // 盤面の型は「最初に隠す位置 / 検査式 / …」。平面格子から、初期停止かつ
+  // 一意解で、最少の組数まで異なるものを全列挙した中から選んだ。
+  // 順に、最少2組、3組、2組で進めるが総数は3〜4組、4組、3組で進めるが総数は4〜5組。
+  const types=[
+    ('BCDEFG/ABDE/BCEF/EGH/EFI/BE/DG ACDEFH/ABDE/CE/DGH/EFHI/CF/EH BCDEFGH/ADE/BCEF/DEH/FHI/EF/BE/DG ABDEFH/ABDE/BCE/DEGH/FHI/DE/EF '+
+     'ABCDEFG/AE/BCEF/DEGH/EFHI/AD/BE/DG BCDEFGH/ADE/BCEF/DEH/FHI/EF/CF/DG ABDEF/BD/BCEF/DEGH/EFI/AB ACDEFH/ADE/BCE/DGH/EFHI/CF/EH '+
+     'ABCDEFG/BD/BCF/DEGH/EFI/AB/BE/DG ABDEFG/AE/BCEF/DEGH/EFI/AB/AD BCDEFGH/ABD/BCE/EG/EFHI/DE/EF/GH BDEFG/ABD/BCEF/EGH/EFI/DG '+
+     'ABCDEFG/ABDE/BCEF/DEGH/EFHI/AB/BE/DG BDEFG/ABD/BCEF/EG/EFHI/DE ABCEFGH/ABDE/BEF/EG/EFHI/AB/GH/CF ABDEFH/ABDE/CEF/DEGH/FHI/DE/AD '+
+     'BCEFG/ABE/CEF/DEG/EFHI/BC ABDEFH/ABDE/CEF/DGH/EFHI/DE/AD ABCDEFH/ABDE/CE/DGH/EFHI/AD/CF/EH BDEFG/ABDE/BCF/DEH/EFHI/DG '+
+     'BCDEFG/ABD/BCEF/DEGH/EFI/BE/DG BCDEFGH/ABD/BCE/DH/EFHI/DE/EF/DG ACDEFH/ABDE/CE/DEGH/EFHI/AD/CF ABDEF/ABE/BCE/DEG/EFHI/AD '+
+     'ABEFG/ABDE/BCF/EG/EFHI/AB ABEFG/ABDE/BCF/DEGH/EFI/AB ABCEFGH/AE/BCEF/DEGH/FHI/AB/EF/GH ABDEFH/ABD/BCE/DEGH/FHI/DE/EF '+
+     'ABDFH/ABDE/BCF/DGH/EFHI/AB ABCEFGH/ABDE/CE/DEG/EFHI/BC/CF/EH BCDEFG/ABDE/BCF/EGH/EFI/BE/DG ABDEFH/AE/BCEF/DEGH/EHI/AB/AD '+
+     'ACDEFGI/ADE/BCEF/EGH/EI/CF/DG/FI ACDEFH/ADE/BCEF/DGH/FHI/CF/EH ABEFG/ADE/BCEF/DEGH/EFI/AB ABCEFGH/ABDE/BF/DEGH/FHI/AB/BC/EF '+
+     'BDEFH/ADE/BCF/DEGH/FHI/EF ABCEFGH/ADE/BCE/DEG/EFHI/AB/EF/GH ABCDEFH/ABD/CE/DGH/EFHI/BC/CF/EH BDEFG/ABDE/BCF/DEH/EFI/DG '+
+     'BCDEFG/ABDE/BCF/EG/EFHI/BE/DG ABCEFGH/ABD/BCEF/DEG/EFHI/EF/GH/BE ABDFH/ABDE/BCF/DEGH/EFHI/AB ABCEFGH/AE/BCEF/DEGH/FHI/EF/GH/CF '+
+     'ABCDEFG/ADE/BCE/DEGH/EFI/AB/CF/DG ABCEFGH/ABDE/CE/DEG/EFHI/BC/EF/GH ABDEFG/ABDE/BCEF/DEGH/EFHI/AB/AD ACDEFH/ABDE/BCEF/DGH/FHI/AD/EH').split(' '),
+    ('ABDEFH/ADE/BCE/DGH/FHI/AB/EF ABDEFH/ADE/BCF/DGH/EFI/AB/EH ABDEFH/AE/BCF/DEGH/FHI/AD/BE ACDEFH/ABE/CE/DEGH/FHI/AD/CF '+
+     'ABCDEFH/ADE/BF/DGH/FHI/AB/BC/EH BCDEFGH/ABD/CEF/DH/FHI/BC/DG/EH BCDEFGH/ABD/BF/DH/EFHI/DE/GH/CF ABCDEFH/BDE/BF/DGH/FHI/AD/CF/EH '+
+     'ABDEFH/BDE/BCF/DGH/FHI/AB/EF ABCDEFG/ADE/BF/EGH/EFI/AB/BC/DG ABDEFH/ADE/BCF/DGH/EHI/AB/EF BCDEFGH/ABD/BF/DH/EFHI/BC/DE/GH '+
+     'ABDEFH/BD/BCF/DEGH/FHI/AD/BE BCDEFGH/ABD/BEF/DH/FHI/BC/DE/GH BCDEFGH/ABD/BEF/DH/FHI/BC/DE/DG ABCEFGH/ADE/CEF/DGH/FHI/AB/BC/EH '+
+     'ABCEFGH/ADE/BF/EG/EFHI/AB/GH/CF ABCEFGH/ADE/BF/EG/EFHI/AB/BC/GH ABCDEFG/BD/BCE/EGH/EFHI/AB/CF/DG BCDEFGH/ABD/CEF/EG/FHI/BC/DE/EH '+
+     'ABCEFGH/ADE/BEF/EG/FHI/AB/GH/CF ACDEFH/ABE/BCE/DGH/EFHI/AD/CF BCDEFGH/ABD/BCEF/DH/EFHI/BC/GH/CF ABDEFG/ABE/BCF/EGH/EFI/AD/DG '+
+     'ABDEFH/BD/BCF/DGH/EFHI/AB/DE ABDEFG/ADE/BCF/EGH/EFHI/AB/DG ABCEFGH/ADE/BCE/EG/FHI/AB/CF/EH ABCDEFH/ADE/BF/DGH/EFI/AB/CF/EH '+
+     'ABDEFH/BDE/BCF/DGH/FHI/AB/EH ABCDEFH/ABE/BF/DGH/EFI/AD/CF/EH ABDEFH/AE/BCF/DGH/EFHI/AB/DE ABDEFH/ADE/BCF/DGH/FHI/AB/EH '+
+     'ABDEFH/BD/BCF/DEGH/FHI/AB/EF BCDEFG/ABD/BCE/EGH/EFHI/CF/DG ABCEFGH/ADE/BCE/DGH/FHI/AB/CF/EH BCDEFGH/ABD/BEF/DH/FHI/BC/DG/EH '+
+     'BCDEFGH/ABD/CEF/EG/FHI/BC/DG/EH ABCDEFH/ADE/BF/DGH/EFI/AB/BC/EH ABCDEFG/ADE/BF/EGH/EFHI/AB/CF/DG ABDEFH/BD/BCF/DGH/EFHI/AB/BE '+
+     'ABCDEFG/ABE/BF/EGH/EFI/BC/AD/DG BCDEFGH/ABD/BF/DH/EFHI/BC/GH/BE ABCEFGH/ADE/CEF/DEG/FHI/AB/BC/EH BCDEFGH/ADE/BCEF/EGH/FHI/BC/CF/DG '+
+     'ABCDEGI/ADE/CEF/EGH/EI/AB/BC/DG ABDEFH/BD/BCF/DEGH/FHI/EF/AD ABCDEFH/BDE/BF/DGH/FHI/AB/BC/EH ABCDEFH/BDE/BF/DGH/FHI/BC/AD/EH '+
+     'ABCDEFH/BDE/BF/DGH/FHI/AB/CF/EH BCDEFGH/ADE/BF/EGH/FHI/BC/BE/DG ABCDEFG/ABE/BF/EGH/EFHI/BC/AD/DG ABCEFGH/ADE/BCE/DEG/FHI/AB/GH/CF '+
+     'ABCEFGH/AE/BF/DEG/EFHI/AB/BC/GH').split(' '),
+    ('ABCEFGH/ABDE/BCEF/DGH/FHI/AB/BC/CF ABCDEFH/ABE/BCE/DEG/EFHI/AD/CF/EH ABCDEFH/BDE/BCEF/DEG/EFHI/AB/BC/EH ABCDEFH/BDE/BCE/DGH/EFHI/AD/CF/EH '+
+     'ABCEFGH/BDE/BCEF/DEGH/EFHI/AB/BC/EH ABCEFGH/ABD/BCEF/DEGH/EFHI/BC/BE/EH ABCEFGH/BDE/BCEF/EG/EFHI/AB/BC/EH BCDEFGH/ABD/BCEF/DEGH/EFHI/BC/GH/EH '+
+     'ABDEFH/ADE/BCEF/DEGH/FHI/AB/EF BCDEFGH/ABDE/CEF/EG/EFHI/BC/DE/GH ABCEFGH/ADE/BCEF/DEGH/EFHI/AB/BC/EH ABCDEFH/ABDE/BCEF/DGH/EFHI/BC/AD/EH '+
+     'BCDEFG/ABDE/BCEF/DEH/EFI/CF/DG ABCDEFH/ABE/BCE/DGH/EFHI/AD/CF/EH BCDEFGH/ABD/BCEF/EG/EFHI/BC/DE/EH ABCDEFH/ABD/BCEF/DGH/EFHI/BC/BE/EH '+
+     'BCDEFGH/ADE/BF/DEGH/EFHI/EF/CF/DG ABCDEFH/BDE/BCE/DGH/EFHI/AB/CF/EH ABCEFGH/ABDE/BCEF/DEGH/EFHI/BC/GH/CF ABCDEGI/ABDE/BCEF/DEGH/EHI/AB/BC/AD '+
+     'ABDEFH/ABDE/BCE/DEGH/FHI/AB/EH ABCEFGH/ADE/BCEF/DGH/EFHI/AB/BC/EH ABCDEGI/ABDE/CEF/DEGH/EFHI/AB/AD/DG BCDEFGH/ABDE/BEF/DEGH/EFHI/BC/GH/EH '+
+     'ABDEFH/ABDE/BCEF/DEGH/EFHI/AB/BE BCDEFGH/ABDE/BEF/DEGH/EFHI/BC/DE/DG ABCEFGH/ABDE/BCEF/DGH/EFHI/AB/BC/CF BCDEFGH/ABDE/CEF/DH/EFHI/BC/DE/DG '+
+     'BCDEFGH/ADE/BCEF/DEGH/EFHI/BC/BE/EH').split(' '),
+    ('BCDEFGH/ABD/BEF/DEGH/FHI/BC/GH/DG BCDEFGH/ABD/BEF/EG/FHI/BC/GH/DG BCDEFGH/ABD/CEF/DEGH/FHI/BC/GH/DG ABDEFH/ABDE/BCF/DGH/EFHI/AB/AD '+
+     'ABCEFGH/ADE/CEF/EG/FHI/AB/BC/GH BCDEFGH/ABD/CEF/EG/FHI/BC/GH/DG ABDEFH/ADE/BCF/DGH/FHI/AB/EF ABCDEFH/ABE/BF/DGH/FHI/BC/AD/EH '+
+     'BCDEFGH/ABD/CEF/DH/FHI/BC/DE/DG ABCDEFH/ABE/BF/DGH/FHI/AD/CF/EH ABDEFH/AE/BCF/DGH/EFHI/AB/AD BCDEFGH/ABD/CEF/DH/FHI/BC/DE/GH '+
+     'BCDEFGH/ABD/CEF/DEGH/FHI/BC/DE/DG BCDEFGH/ABD/CEF/EG/FHI/BC/DE/GH').split(' '),
+    ('BCDEFGH/ABDE/CEF/EG/EFHI/BC/GH/DG BCDEFGH/ADE/BCEF/EGH/FHI/BC/BE/DG BCDEFGH/ABDE/BEF/DEGH/EFHI/BC/GH/DG ABDEFH/ABDE/BCEF/DEGH/EFHI/AB/AD').split(' ')
+  ];
+  const day=seed==='final'?0:Math.floor(Date.parse(seed+'T00:00:00Z')/86400000);
+  if(!Number.isFinite(day))throw Error('日付には YYYY-MM-DD を指定してください。');
+  const mod=(n,m)=>(n%m+m)%m;
+  let state=(Math.imul(day,0x9e3779b1)^0x476c6f77)||1;
+  function pick(n){
+    state^=state<<13;state^=state>>>17;state^=state<<5;
+    return (state>>>0)%n;
+  }
+  const mask=s=>[...s].reduce((x,c)=>x|(1<<letters.indexOf(c)),0);
+  const chars=x=>[...letters].filter((_,i)=>x&(1<<i)).join('');
+  const weights=new Uint8Array(512);
+  for(let i=1;i<512;i++)weights[i]=weights[i>>1]+(i&1);
+  const single=x=>x&&!(x&(x-1));
+  function check(hidden,checks,nodes,knots,variant,round=0) {
+    // どの組も初手から連鎖できず、全てのきのこが一つの森としてつながること。
+    if(checks.length!==weights[hidden]||checks.some(r=>weights[r&hidden]<2))return;
+    let seen=1,prev;
+    do{prev=seen;for(const r of checks)if(r&seen)seen|=r}while(seen!==prev);
+    if(seen!==511)return;
+    // 未知数と同じ数の検査式。全ての非空な組合せに少なくとも一つの未知数が残れば、
+    // 未知部分は正則。一本の色を決める式には必ず既知の色も使う。
+    const span=[0],proof=[];
+    for(const r of checks){
+      const size=span.length;
+      for(let i=0;i<size;i++){
+        const q=span[i]^r, u=q&hidden;
+        if(!u||single(q))return;
+        if(single(u))proof.push([u,q^u,1+weights[i]]);
+        span.push(q);
+      }
+    }
+    // 見える部分も霧の中も赤青が混在するものから選ぶ。
+    const words=[],extra=[];
+    for(let known=(~hidden)&511,x=(known-1)&known;x;x=(x-1)&known){
+      let red=x;
+      for(const [bit,expr] of proof)if(weights[x&expr]%2)red|=bit;
+      if(weights[red&hidden]>=2&&weights[hidden&~red]>=2)words.push(red);
+      else if((red&hidden)!==0&&(red&hidden)!==hidden)extra.push(red);
+    }
+    // 似た配置を再利用する場合だけ、霧の中の一方の色が一本の候補も使う。
+    if(!words.length)return;
+    if(words.length===1&&round>0){words.push(...extra);variant=0}
+    const red=words[variant==null?pick(words.length):mod(variant+round,words.length)],rows=checks.map(chars);
+    return {bits:[...letters].map((_,i)=>(red>>i)&1).join(''),hide:chars(hidden),rows,nodes,knots:knots||rows.map(midpoint)};
+  }
+
+  function twin(n){
+    // 左右にそれぞれ一つずつ停止集合がある問題。中央の三本は初めから見える。
+    const links=['ABD','ADG','DGH','BCF','CFI','FHI'];
+    const k=[0,2,3,5][n==null?pick(4):mod(Math.floor(n/2),4)];
+    links[k]=links[k].replace(/[BH]/,'E');
+    let pos=[[13,12],[50,12],[87,12],[26,50],[50,50],[74,50],[13,88],[50,88],[87,88]];
+    let knots=[[32,28],[6,50],[32,72],[68,28],[94,50],[68,72]];
+    const swap=n==null?pick(2):mod(n,2);
+    if(swap){
+      const transpose=([x,y])=>[y,x],map=[0,3,6,1,4,7,2,5,8];
+      pos=map.map(i=>transpose(pos[i]));knots=knots.map(transpose);
+      for(let i=0;i<links.length;i++)links[i]=[...links[i]].map(c=>letters[map[letters.indexOf(c)]]).join('');
+    }
+    return check(mask(swap?'ABCGHI':'ACDFGI'),links.map(mask),pos,knots,n==null?null:Math.floor(n/8));
+  }
+
+  // 週の開始は月曜。同じ形の森が続かないように、6週間で難しさの配分を変える。
+  if(seed==='final')return twin();
+  const week=Math.floor((day+3)/7), dow=mod(day+3,7), cycle=mod(week,6);
+  const schedules=[
+    [0,2,5,1,0,1,3],
+    [0,1,2,0,2,4,3],
+    [0,2,1,0,2,1,3],
+    [0,2,0,2,1,4,3],
+    [0,1,0,2,0,1,3],
+    [0,1,2,1,0,1,3]
+  ];
+  const kind=schedules[cycle][dow];if(kind===5)return twin(Math.floor(week/6));
+  const before=schedules.flat().slice(0,cycle*7+dow).filter(x=>x===kind).length;
+  const serial=Math.floor(week/6)*schedules.flat().filter(x=>x===kind).length+before;
+  const list=types[kind],i=mod(serial*17+13,list.length),pass=Math.floor(serial/list.length);
+  const [hidden,...raw]=list[i].split('/');
+  const orientations=['ABCDEFGHI','CBAFEDIHG','GHIDEFABC','IHGFEDCBA','ADGBEHCFI','GDAHEBIFC','CFIBEHADG','IFCHEBGDA'];
+  const m=orientations[mod(pass*5+3*i,8)];
+  const transform=row=>mask([...row].map(c=>m[letters.indexOf(c)]));
+  const checks=raw.map(transform);
+  const knots=raw.map((r,j)=>{
+    const transformedSquare=chars(transform(squares[j]||r));
+    return midpoint(transformedSquare,4)
+  });
+  // 同じ配置が再登場したときは、見えている色を変える。
+  const p=check(transform(hidden),checks,grid,knots,i+mod(pass,8),Math.floor(pass/8));
+  if(!p)throw Error('盤面の検査に失敗しました。');
+  return p;
+}
+// A position survives exactly when an odd number of selected groups contains it.
+// Never inspect a hidden color to decide if a selection is valid or to infer the bit.
+function combineProof(p,mask,checked){
+  const parity=new Map();
+  for(const j of checked)for(const x of p.rows[j])parity.set(x,!parity.get(x));
+  let left='',cancelled='',missing='',v=0;
+  for(const x of [...parity.keys()].sort()){
+    if(!parity.get(x)){cancelled+=x;continue}
+    left+=x;
+    if(mask.includes(x))missing+=x;
+    else v^=value(p,x);
+  }
+  const c=missing.length===1?missing:'';
+  return {left,cancelled,missing,c,bit:c?v:null};
+}
+
+// Exact dynamic program on the remaining fog. For any given target, a more
+// expensive proof leads to the very same next mask, so retain just the shortest.
+function proofPlan(p,mask,auto=true,allowProof=true){
+  const flag=c=>1<<(c.charCodeAt(0)-65);
+  const bits=s=>[...s].reduce((m,c)=>m|flag(c),0);
+  const checks=p.rows.map(bits), proofs=[];
+  function enumerate(start,rows,sum){
+    for(let j=start;j<checks.length;j++){
+      const next=[...rows,j],support=sum^checks[j];
+      if(support)proofs.push({rows:next,support});
+      if(auto)enumerate(j+1,next,support);
+    }
+  }
+  if(allowProof)enumerate(0,[],0);
+  proofs.sort((a,b)=>a.rows.length-b.rows.length);
+  const memo=new Map([['',{magic:0,groups:0,steps:[]}]]);
+  function solve(fog){
+    if(memo.has(fog))return memo.get(fog);
+    const hidden=bits(fog), options=new Map();
+    for(const {rows,support} of proofs){
+      const t=hidden&support;
+      if(!t||(t&(t-1)))continue;
+      const c=String.fromCharCode(65+31-Math.clz32(t));
+      if(!options.has(c))options.set(c,rows);
+    }
+    for(const c of fog)if(!options.has(c))options.set(c,[]);
+    let best;
+    for(const [c,rows] of options){
+      const magic=Number(!rows.length);
+      if(best&&(magic>best.magic||magic===best.magic&&rows.length>best.groups))continue;
+      const rest=fog.replace(c,'');
+      const tail=solve(auto?peel(p,rest).mask:rest);
+      const m=magic+tail.magic, g=rows.length+tail.groups;
+      if(best&&(m>best.magic||m===best.magic&&g>=best.groups))continue;
+      const bit=magic?null:combineProof(p,fog,rows).bit;
+      best={magic:m,groups:g,steps:[{c,rows,bit},...tail.steps]};
+    }
+    memo.set(fog,best);
+    return best;
+  }
+  return solve(mask);
+}
+const stories=[
+{title:'霧の中の一本',intro:'森に霧が降り、きのこの色が消えました。',bits:'101',hide:'C',rows:['ABC'],nodes:[[17,37],[50,24],[83,37]],knots:[[50,77]],after:'赤が1本見えていたので、もう1本も赤。これで赤は2本です。'},
+{title:'となりの結び目',intro:'「1」の結び目を選んで、隣の霧も晴らそう。',bits:'11000',hide:'CE',rows:['ABC','CDE'],nodes:[[12,22],[12,76],[50,48],[88,22],[88,76]],knots:[[30,48],[70,48]],after:'Cが青だと分かると、となりのEも青。赤が0本でも偶数です。'},
+{title:'光の道しるべ',intro:'どの組も赤は偶数本。「1」をたどって森の奥へ。',bits:'0001101',hide:'CEG',rows:['ABC','CDE','EFG'],nodes:[[10,18],[10,80],[37,49],[52,14],[63,75],[89,19],[89,81]],knots:[[22,49],[52,47],[79,53]],after:'CからE、そしてGへ。今たどった手順を、次からは森が引き継ぎます。'},
+{title:'ひとしずくの魔法',intro:'「1」がない森。魔法で一本だけ、色を確かめよう。',bits:'11100',hide:'ABCDE',rows:['AB','BC','ACD','DE'],nodes:[[13,19],[13,78],[47,78],[64,19],[88,76]],knots:[[13,48],[30,78],[42,35],[78,47]],after:'Aからは残り4本、EからはDだけ。魔法を使う場所で、連鎖の長さが変わります。'},
+{title:'答えはひとつ？',intro:'A と B が共通の◇を二つ選ぼう。同じ文字は消し合います。',bits:'10111',hide:'ABC',rows:['ABD','ABC','BCE'],nodes:[[30,78],[50,15],[70,78],[12,15],[88,15]],knots:[[22,42],[50,61],[78,42]],after:'AとBが共通なので、CとDは同じ色です。Dは赤。Cも赤と決まります。'},
+{title:'ふたつの深い霧',intro:'組を重ねて解ける霧と、魔法のいる霧。見分けられるかな？',bits:'01110011',hide:'ABCFGH',rows:['ABD','ABC','BCE','CFG','GH'],nodes:[[12,78],[27,15],[46,78],[8,15],[47,15],[69,15],[72,78],[92,27]],knots:[[13,44],[29,58],[43,44],[62,49],[85,56]],after:'左側は推理だけで解けます。右側はF・G・Hのどれか一本に魔法が必要です。'},
+{title:'夜明けの菌糸網',intro:'二つの霧を、組を重ねて晴らそう。',...puzzleDay('final'),after:'夜が明け、菌糸を伝った光が森に戻りました。次は毎日変わる森で、最少回数に挑戦できます。'}
+];
+const modal=$('modal'),board=$('board'),act=$('actions');
+function dateJST(){return new Date(Date.now()+32400000).toISOString().slice(0,10)}
+function dayLevel(day){return {...puzzleDay(day),title:'今日の挑戦',intro:'赤は偶数本。◇を重ねて同じ文字を消そう。',day}}
+function unknown(row,mask){return [...row].filter(c=>mask.includes(c))}
+function ready(p,mask){return p.rows.flatMap((r,j)=>{let u=unknown(r,mask);return u.length===1?[{c:u[0],j}]:[]})}
+function peel(p,mask){
+  let moves=[],e;
+  while((e=ready(p,mask)[0])){moves.push(e);mask=mask.replace(e.c,'')}
+  return {moves,mask}
+}
+function plan(p,mask,cache=new Map()){
+  mask=peel(p,mask).mask;
+  if(!mask)return [];
+  if(cache.has(mask))return cache.get(mask);
+  let best;
+  for(let c of mask){
+    const cand=[c,...plan(p,mask.replace(c,''),cache)];
+    if(!best||cand.length<best.length) best=cand
+  }
+  cache.set(mask,best);return best
+}
+function value(p,c){return +p.bits[ix(c)]}
+function xor(p,row){return [...row].reduce((a,c)=>a^value(p,c),0)}
+function solutions(p,mask){
+ let n=0;
+ for(let i=0;i<2**mask.length;i++){
+ const b=c=>mask.includes(c)?(i>>mask.indexOf(c))&1:value(p,c);
+ if(p.rows.every(row=>![...row].reduce((a,c)=>a^b(c),0)))n++
+ }
+ return n
+}
+
+// Only the data for these game modes is read. Old, differently scored daily puzzles stay separate.
+const keyRoot='あと一本ダケ.',memory=Object.create(null);
+let canSave=true;
+function get(k){
+ if(canSave)try{
+  let raw=localStorage.getItem(keyRoot+k);
+  if(raw!=null)return JSON.parse(raw)
+ }catch(e){if(!(e instanceof SyntaxError))canSave=false}
+ return memory[k]
+}
+function put(k,val){
+ memory[k]=JSON.parse(JSON.stringify(val));
+ if(canSave)try{localStorage.setItem(keyRoot+k,JSON.stringify(val))}catch{canSave=false}
+}
+function migrate(){
+ if(get('移行済み'))return;
+ try{
+  for(let k of ['sound','stage0','stage1','stage2','stage3','stage4']){
+   const v=localStorage.getItem('mori2.'+k);
+   if(v!=null&&get(k)==null)try{let x=JSON.parse(v);if(typeof x==='boolean'||Number.isInteger(x))put(k,x)}catch{}
+  }
+  const old={};
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);if(!/^mori2\.\d{4}-\d\d-\d\d$/.test(k))continue;
+   try{let r=JSON.parse(localStorage.getItem(k));if(Array.isArray(r.magic)&&Number.isInteger(r.best)&&Number.isInteger(r.taken))old[k.slice(6)]={magic:r.magic.length,best:r.best,taken:r.taken}}catch{}
+  }
+  if(Object.keys(old).length)put('旧記録',old);
+  put('移行済み',true)
+ }catch{canSave=false}
+}
+migrate();
+function group(row){return '（'+[...row].join('・')+'）'}
+
+function ranks(r){return [r.magic,r.groups,Number(r.hint),-r.best,r.taken]}
+function beats(r,old){
+ if(!old)return true;
+ const a=ranks(r),b=ranks(old),j=a.findIndex((x,i)=>x!==b[i]);return j>=0&&a[j]<b[j]
+}
+
+function perfect(s){return s.magic.length===s.goal&&s.groups===s.target&&!s.hint}
+function resultOf(s){
+ return {first:!s.book?.first,magic:s.magic.length,groups:s.groups,errors:s.errors,hint:s.hint,best:s.best,taken:seconds(s),perfect:perfect(s),trail:s.moves.map(t=>[t.type==='infer'?'✓':t.type==='cancel'?'✗':'✦',t.n,t.rows?.length||0])}
+}
+function bookKey(day){return '組を重ねる.今日.'+day}
+function remember(s){
+ if(!s.day||s.taken!==null)return;
+ const {mask,log,magic,moves,errors,checked,groups,hint,start,best}=s;
+ s.book.active={mask,log,magic,moves,errors,checked,groups,hint,start,best,resolving:s.busy,decision:s.busy?s.pauseAt:null};
+ put(bookKey(s.day),s.book)
+}
+function resume(s){
+ const r=s.book.active;
+ if(!r||!Array.isArray(r.checked)||!r.checked.every(j=>Number.isInteger(j)&&s.p.rows[j])||!Number.isFinite(r.start)||!Array.isArray(r.log)||!Array.isArray(r.moves)||!Array.isArray(r.magic)||(!r.mask&&!r.resolving)||typeof r.mask!=='string')return;
+ if(![...r.mask].every(c=>s.p.hide.includes(c))||!r.log.every(e=>s.p.hide.includes(e.c)&&typeof e.pre==='string'&&Number.isInteger(e.j)))return;
+ for(let k of ['mask','magic','moves','log','errors','checked','groups','start','best','hint'])s[k]=r[k];
+ if(r.resolving&&s.moves.length){
+  // A reload during an animation must not give back a spent spell.
+  const turn=s.moves.at(-1);
+  let e;
+  while((e=ready(s.p,s.mask)[0])){reveal(s,e.c,e.j);turn.n++;s.best=Math.max(s.best,turn.n)}
+  if(!s.mask){s.pauseAt=r.decision;finish(s,true);s.pauseAt=null;return}
+ }
+ s.info=s.log.length?'途中の盤面から再開しました。':'';
+}
+function markHint(){
+ if(!state.mask||state.hint)return;
+ state.hint=true;remember(state);controls();
+}
+
+function newGame(i,day,keepActive){
+ const p=day?dayLevel(day):stories[i],manual=i>=0&&i<3,proofs=i!==3,
+ chainOnly=plan(p,p.hide).length,optimal=proofPlan(p,p.hide,!manual,proofs);
+ const s={i,day,p,manual,proofs,mask:p.hide,focus:-1,pick:'',look:'',checked:[],goal:optimal.magic,target:optimal.groups,chainOnly,magic:[],moves:[],log:[],groups:0,errors:0,hint:false,best:0,start:Date.now(),busy:false,taken:null,info:''};
+ if(day){
+  s.book=get(bookKey(day))||{};
+  if(keepActive)resume(s);
+  remember(s)
+ }
+ return s
+}
+let state,prevStory,prevDay,lvl=0,ctx,sound=get('sound')===true,tab=0,pg=0,sim,pending=null;
+
+const sleep=n=>new Promise(r=>setTimeout(r,n)),reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play(i=0,win=false){if(!sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();(win?[0,2,4,5]:[i%7]).forEach((k,j)=>{const osc=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+j*.105;osc.type='sine';osc.frequency.value=[392,440,523.25,587.33,659.25,784,880][k];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.105,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+.73)})}catch{}}
+function setSound(){$('sound').innerHTML=icon(sound?'audio':'mute');$('sound').setAttribute('aria-label',sound?'音を消す':'音を出す');$('sound').setAttribute('aria-pressed',sound)}
+function button(a,t,cl='btn',attrs=''){return '<button type="button" class="'+cl+'" data-act="'+a+'" '+attrs+'>'+t+'</button>'}
+function n2(x){return String(x).padStart(2,'0')}
+function time(t){return n2(Math.floor(t/60))+':'+n2(t%60)}
+function seconds(s){return s.taken??Math.max(0,Math.floor(((s.pauseAt??Date.now())-s.start)/1000))}
+
+function infoLine(s){
+ const {day}=s;
+ let score='<div class="stat">'+(day?'<span class="phase">'+(s.book.first?'再挑戦':'初回')+'</span>':'')+
+ (!s.manual?'<span>魔法 <b>'+s.magic.length+'</b><small> / '+s.goal+'</small></span>':'')+
+ (s.proofs?'<span>使用組数 <b>'+s.groups+'</b><small> / '+s.target+'</small></span>':'')+
+ (s.manual?'':'<span class="maxchain">最大 <b>'+s.best+'</b> 連鎖</span>')+
+ (day?'<span class="clockWrap"><time id="clock" aria-live="off" role="timer">'+time(seconds(s))+'</time></span>':'')+'</div>';
+ return score+(s.hint?'<span class="assisted">ヒント使用</span>':'')
+}
+function askSound(){
+ if(state.manual||get('sound')!=null||pending||state.busy||!state.mask)return;
+ pending={s:state,at:Date.now()};state.pauseAt=pending.at;
+ show('連鎖の音を出す？',para('霧が晴れるたびに、音が一音ずつ上がります。画面上のスピーカーでいつでも変更できます。')+fine('× で閉じると音なしで始まります。')+'<div class="pager">'+button('quiet','音なしで始める')+button('loud',icon('audio')+'音を出す','btn primary')+'</div>')
+}
+function answerSound(on){
+ if(!pending)return;
+ const {s,at}=pending;pending=null;s.start+=Date.now()-at;s.pauseAt=null;
+ sound=on;put('sound',on);setSound();remember(s);if(on)play(1)
+}
+modal.addEventListener('close',()=>{if(!modal.open&&pending)answerSound(false)});
+function gotoLevel(i=0,force=true){
+ if(state?.busy)return;
+ if(pending)answerSound(false);modal.close();
+ let day=i===-1?dateJST():null;
+ if(state){if(state.day)prevDay=state;else prevStory=state}
+ let keep=day?prevDay:prevStory;
+ if(!day)lvl=i;
+ if(!force&&keep&&keep.i===i&&keep.day===day)state=keep;
+ else state=newGame(i,day,!force);
+ if(window.scrollY>0)window.scrollTo(0,0);
+ draw(true);askSound()
+}
+function restart(confirm=false){
+ const s=state;
+ if(s.day&&s.mask&&!s.book.first&&!confirm){
+  show('初回の挑戦をやり直す？',para('初回は「中断」として残ります。新しい挑戦からは、自己ベストを更新できます。')+'<div class="pager">'+button('close','続ける')+button('confirmReset','やり直す','btn primary')+'</div>');return
+ }
+ if(s.day&&s.mask&&!s.book.first){s.book.first={...resultOf(s),stopped:true};delete s.book.active;put(bookKey(s.day),s.book)}
+ gotoLevel(s.i)
+}
+function finish(s,silent=false){
+ s.taken=seconds(s);s.pick='';s.look='';s.focus=-1;s.busy=false;
+ if(s.day){
+  const current=get(bookKey(s.day));
+  if(current?.first)s.book.first=current.first;
+  if(current?.best)s.book.best=current.best;
+  const r=s.result=resultOf(s);
+  if(!s.book.first)s.book.first=r;
+  if(beats(r,s.book.best))s.book.best=r;
+  delete s.book.active;put(bookKey(s.day),s.book)
+ }else{let k='組を重ねる.話'+s.i,r=resultOf(s);if(beats(r,get(k)))put(k,r)}
+ if(!silent)play(0,true)
+}
+
+function highScores(s){
+ let r=s.result;
+ let rows=[['今回',r],['初回',s.book.first],['自己ベスト',s.book.best]].filter(x=>!!x[1]);
+ if(!rows.length)return '';
+ return '<table class="results"><thead><tr><th>記録</th><th>魔法</th><th>使用組数</th><th>最大連鎖</th><th>ヒント</th><th>時間</th></tr></thead><tbody>'+
+ rows.map(([label,t])=>'<tr><th>'+label+'</th>'+(t.stopped?'<td colspan="3">中断</td>':'<td>'+t.magic+'</td><td>'+t.groups+'</td><td>'+t.best+'</td>')+'<td>'+(t.hint?'あり':'なし')+'</td><td>'+time(t.taken)+'</td></tr>').join('')+'</tbody></table>'
+}
+function records(){
+ const s=state;
+ show('今日の記録',para(s.day+'（日本時間）')+(highScores(s)||para('ただいま初回の挑戦中です。'))+scoreRules()+
+ (s.book.first&&!s.book.first.stopped?button('shareFirst',icon('share')+'初回の結果を共有'):'')+'<div id="firstmsg" class="sub" role="status"></div>'+legacyScores())
+}
+
+function legacyScores(){
+ const prior=get('今日.'+dateJST()),old=get('旧記録')||{};
+ if(!prior?.best&&!Object.keys(old).length)return '';
+ return detail('以前のルールの記録',fine('盤面と採点方法が変わったので、順位は分けています。')+(prior?.best?fine('旧版の今日のベスト　魔法'+Number(prior.best.magic)+'回　最大'+Number(prior.best.best)+'連鎖　'+time(prior.best.taken)):'')+Object.keys(old).filter(day=>/^\d{4}-\d\d-\d\d$/.test(day)).sort().reverse().map(day=>fine(day+'　魔法'+Number(old[day].magic)+'回　最大'+Number(old[day].best)+'連鎖　'+time(old[day].taken))).join(''))
+}
+
+function draw(top=false,fresh=''){
+ const s=state,{p,i,day,manual,mask,focus,pick}=s;
+ if(top){
+ $('story').setAttribute('aria-pressed',!day);$('today').setAttribute('aria-pressed',!!day);
+ $('chapter').innerHTML=day?'<span class="inline overline">'+day.replaceAll('-',' . ')+'　'+['日','月','火','水','木','金','土'][new Date(day+'T00:00:00Z').getUTCDay()]+'曜日</span>':button('index','第 '+(i+1)+' 話　/　全 7 話 '+icon('down'),'inline overline');
+ $('title').textContent=p.title;
+ $('lead').innerHTML=i===0?'ひとつの結び目につながる<span class="soft"> <b>赤いきのこは必ず偶数本</b>（0本、2本、4本…）。</span>':p.intro;
+ board.className=(p.nodes.length>3?'compact':'')+(p.nodes.length===9?' grid':'')
+ }
+ const seen=s.look||pick,allLinked=seen&&!s.busy;
+ const chosenRows=s.checked.length>0,z=combineProof(p,mask,s.checked);
+ const lit=p.rows.map((row,j)=>chosenRows?s.checked.includes(j):allLinked?row.includes(seen):focus===j);
+ const prev=document.activeElement?.dataset.act;
+ const wide=board.clientWidth,tall=board.clientHeight;
+ let lines='',nodes='',knots='';
+ p.rows.forEach((row,j)=>{
+   const [x,y]=p.knots[j],active=lit[j],left=unknown(row,mask).length;
+   for(const c of row){
+     let [a,b]=p.nodes[ix(c)],ax=a*.01*wide,ay=b*.01*tall,ex=x*.01*wide,ey=y*.01*tall;
+     const mx=(ax+ex)*.5,my=(ay+ey)*.5,d=Math.min(Math.hypot(ey-ay,ex-ax)*.14,23),dx=(Math.abs(ax-ex)>15?0:d*.6)*(j%2?-1:1),dy=(Math.abs(ax-ex)>15?d:0)*(j%2?-1:1);
+     let path=(xx,yy)=>'M'+ax+' '+ay+' Q'+(mx+dx+xx)+' '+(my+dy+yy)+' '+ex+' '+ey,cl='wire'+(active?(chosenRows&&z.cancelled.includes(c)?' paired':' bright'):lit.some(Boolean)?' dim':'');
+     lines+='<path class="'+cl+'" d="'+path(0,0)+'"/><path class="'+cl+' fine" d="'+path(6,-11)+'"/>'+(s.busy&&active?'<path class="wire run" d="'+path(0,0)+'"/>':'')
+   }
+   const selected=s.checked.includes(j);
+   knots+=button('k'+j,'<span>'+left+'</span>'+(selected?'<i aria-hidden="true">✓</i>':''),'knot'+(active?' active':'')+(selected?' selected':'')+(left===0?' cleared':left===1?' single':''),'style="left:'+x+'%;top:'+y+'%" aria-label="結び目、'+[...row].join('、')+'、霧'+left+'本" aria-pressed="'+selected+'"'+(s.busy?' disabled':''))
+ });
+ p.nodes.forEach(([x,y],k)=>{
+   const c=abc[k],u=mask.includes(c),v=u?null:value(p,c),type=u?'fog':v?'red':'blue',chosen=seen===c&&!s.busy,sp=s.magic.includes(c),deduced=s.moves.some(t=>t.c===c&&t.type==='infer');
+   const label=u?'霧':col(v),paired=z.cancelled.includes(c),left=z.left.includes(c),remaining=left&&chosenRows;
+   const style=chosenRows?(paired?' gone':left?' keep'+(c===z.c?' target':''):' dull'):lit.some(Boolean)&&!p.rows.some((r,j)=>lit[j]&&r.includes(c))?' dull':'';
+   const badge=paired?'<span class="cross" aria-hidden="true">×</span>':sp?'<span class="star">✦</span>':deduced?'<span class="star mind">✓</span>':'';
+   const aria=c+'、'+label+(paired?'、消し合った':remaining?'、残る':u&&!s.manual?'、魔法の候補':'、つながりを見る');
+   nodes+=button('n'+c,sprite(type)+'<span class="label">'+c+(u?'':'<span>'+label+'</span>')+'</span>'+badge,'node '+type+(chosen?' chosen':'')+(fresh===c?' fresh':'')+style,'style="left:'+x+'%;top:'+y+'%" aria-label="'+aria+'" '+((s.busy||chosenRows)?'disabled':'aria-pressed="'+chosen+'"'))
+ });
+ board.innerHTML='<svg class="wires" aria-hidden="true" viewBox="0 0 '+wide+' '+tall+'">'+lines+'</svg>'+nodes+knots;
+ if(!mask&&!s.busy)$('lead').textContent=manual?'見えなかった色が、すべて分かりました。':i===6?'朝の光が、森の奥まで届きました。':'菌糸を伝って、森に色が戻りました。';
+ let ins;
+ if(chosenRows) ins='<b>'+s.checked.map(j=>p.rows[j]).join(' ＋ ')+'</b>'+(z.cancelled?'　<span class="struck">'+[...z.cancelled].join('・')+' が消えた</span>':'');
+ else if(!mask&&!s.busy&&!s.look&&focus<0)ins='✧　すべての組で赤が偶数本になりました　✧';
+ else if(focus>=0) ins='<b>◇ '+unknown(p.rows[focus],mask).length+'</b>　'+[...p.rows[focus]].map(c=>c+' '+(mask.includes(c)?'？':col(value(p,c)))).join(' <span class="sep">·</span> ')+'　<span>赤は偶数本</span>';
+ else if(allLinked)ins='<b>'+seen+' の組</b>　'+p.rows.filter(r=>r.includes(seen)).join('　／　');
+ else ins=s.busy?'菌糸を伝って、色が戻っています。':s.proofs?'◇の数字は霧の本数。選ぶたびに1組使います。':'◇ の数字は、その組に残る霧の本数です。';
+ $('forest').style.setProperty('--light',((p.hide.length-mask.length)/p.hide.length).toFixed(3));
+ $('forest').classList.toggle('sunrise',!mask);
+ $('inspect').classList.toggle('long',s.checked.length>=5||(s.checked.length>=4&&z.cancelled.length>=5));$('inspect').innerHTML=ins;controls();
+ if(!top&&prev&&/^[nk][A-I0-9]$/.test(prev))board.querySelector('[data-act="'+prev+'"]:not(:disabled)')?.focus({preventScroll:true})
+}
+
+
+function stripDetail(s,z){
+ const symbols=[...z.left].map(c=>'<span class="token '+(s.mask.includes(c)?'mist':value(s.p,c)?'ruby':'sky')+'">'+c+(s.mask.includes(c)?' ？':' '+col(value(s.p,c)))+'</span>').join('');
+ return symbols?'<div class="tokens">'+symbols+'</div>':'すべて消えました。別の組を選んでみよう。'
+}
+function markScore(s){
+ if(perfect(s))return s.manual?'手がかりをすべてつなげました！':s.goal?'最少の魔法と組数でクリア！':'満点！　魔法なしで霧が晴れました';
+ return s.hint?'ヒントを使ってクリア！':'霧が晴れました！'
+}
+function controls(){
+ const s=state,{manual,day,mask,pick,p,i,busy,info,checked}=s;
+ let q='',sub='',buttons='',extra='',done=!mask&&!busy;
+ const score=$('score'),panel=$('console');
+ document.body.classList.toggle('complete',done);
+ score.innerHTML=done?'':infoLine(s);panel.classList.toggle('ending',done);
+ panel.classList.toggle('choosing',!!checked.length);
+ const z=combineProof(p,mask,checked);
+ const no=button('undo','選択を外す','btn undo');
+ if(done){
+  q=markScore(s);
+  const note=(manual?'':'魔法 '+s.magic.length+'回　')+(s.proofs?'使用 '+s.groups+'組（最少 '+s.target+'組）':'')+(manual?'':'　最大 '+s.best+'連鎖')+(s.hint?'　ヒント使用':'');
+  sub=day?('最少は魔法 '+s.goal+' 回・使用 '+s.target+' 組'+highScores(s)):note+'<br>'+p.after;
+  buttons=button('why',icon('book')+(manual?'なぜ分かった？':s.proofs?'推理を振り返る':'なぜ連鎖した？'))+(day?button('share',icon('share')+'結果を共有','btn primary'):button('next',(i===6?'今日の挑戦へ':'次の話へ')+icon('next'),'btn primary'));
+  if(day)extra='<div id="sharemsg" class="sub" role="status"></div>'
+ }else if(busy){q=info}
+ else if(checked.length){
+  sub=stripDetail(s,z);
+  if(z.c){
+   q='霧があと一本！';
+   buttons=button('prove',sprite(z.bit?'red':'blue','mini')+z.c+' を'+col(z.bit)+'に確定','btn primary prove')+no;
+  }else{
+   q=z.missing.length?'残る霧は '+z.missing.length+' 本。'+(manual?'「1」の◇を探そう':checked.length===p.rows.filter(r=>unknown(r,mask).length).length?'組を変えてみよう':'もう一つ◇を重ねよう'):'残る霧は 0 本。組を変えてみよう';
+   buttons=no;
+  }
+ }else if(pick&&!manual){
+  q=pick+' の色を魔法で確かめる？';
+  sub='魔法を1回使います。そのあと「1」の◇があれば連鎖します。';
+  buttons=button('cast',icon('wand')+pick+' に魔法を使う','btn primary')+button('deselect','やめる','btn undo');
+ }else if(manual){
+  q='「1」の◇を選んでみよう';
+  sub=info||(i===0?'霧が一本なら、赤が偶数本になる色が決まります。':'赤はどの組でも偶数本。0本でも大丈夫です。');
+ }else if(!s.proofs){
+  q=info||'魔法を使う「？」を選ぼう';
+  sub='ここからは、一本の色が分かると自動で連鎖します。'
+ }else{
+  q=info||'◇を選んで、霧をあと一本に';
+  sub=(s.look?'「？」を押すと魔法を使えます。':'同じ文字は2つで消えます。魔法は「？」から。');
+ }
+ act.innerHTML=(q?'<div class="question">'+q+'</div>':'')+(sub?'<div class="sub">'+sub+'</div>':'')+(buttons?'<div class="controls">'+buttons+'</div>':'')+extra;
+ $('bar').innerHTML=(day?button('records',icon('list')+'記録','inline'):button('index',icon('list')+'目次','inline'))+
+ button('reset',icon('reset')+(done?'もう一度':'やり直す'),'inline')+
+ (!done?button('hint',icon('hint')+'ヒント','inline')+button('why',icon('book')+'どうして？','inline'):'');
+ let speech=$('inspect').textContent+' '+act.textContent;
+ if($('voice').textContent!==speech)$('voice').textContent=speech;
+ $('storageNote').textContent=day&&!canSave?'この環境では記録はページを閉じるまで有効です。':'';
+ document.querySelectorAll('#bar button,#story,#today,#links button,#help,#chapter button').forEach(b=>b.disabled=busy);
+}
+function select(c){
+ const s=state;if(s.checked.length||s.busy)return;
+ s.info='';s.focus=-1;
+ if(s.mask.includes(c)&&!s.manual){s.pick=s.pick===c?'':c;s.look=''}
+ else{s.look=s.look===c?'':c;s.pick=''}
+ draw()
+}
+function undoSelection(j){
+ const s=state;
+ const removed=s.checked.filter(k=>j==null||j===k);
+ if(!removed.length)return;
+ s.checked=s.checked.filter(k=>!removed.includes(k));s.errors++;
+ s.moves.push({type:'cancel',n:0,rows:removed});s.info='選び直し。使った組数は戻りません。'
+}
+function inspect(j){
+ const s=state,{p,mask}=s;
+ s.look=s.pick=s.info='';s.focus=-1;
+ if(!mask||!s.proofs||unknown(p.rows[j],mask).length===0){
+  if(s.checked.length)return;
+  s.focus=j;draw();return
+ }
+ if(s.checked.includes(j))undoSelection(j);
+ else{
+  if(s.manual&&s.checked.length)undoSelection();
+  s.checked.push(j);s.groups++;
+ }
+ remember(s);draw()
+}
+function release(){
+ if(state.checked.length)undoSelection();
+ state.look=state.pick='';state.focus=-1;remember(state);draw()
+}
+async function commitProof(magic=false){
+ const s=state,{p,mask,checked}=s;
+ if(s.busy||!mask)return;
+ const z=combineProof(p,mask,checked),c=magic?s.pick:z.c;
+ if(!c||!mask.includes(c))return;
+ if(magic?(s.manual||checked.length):(!s.proofs||!checked.length||s.manual&&checked.length!==1))return;
+ if(!magic&&z.bit!==value(p,c))throw Error('Inconsistent parity proof');
+ const indices=[...checked],turn={type:magic?'magic':'infer',c,rows:indices,n:0};
+ if(magic)s.magic.push(c);
+ s.moves.push(turn);s.log.push({c,j:magic?-1:-2,pre:mask,rows:indices});
+ s.mask=mask.replace(c,'');s.focus=-1;s.checked=[];s.look='';s.pick='';
+ const explain=magic?'✦ 魔法で '+c+' は'+col(value(p,c))+'。':c+' は'+col(z.bit)+'。'+(indices.length>1?indices.length+'組を重ねて確定！':'赤が偶数本になります。');
+ if(s.manual){
+  s.info=explain;
+  if(!s.mask)finish(s);else play(s.log.length);
+  draw(false,c);return
+ }
+ s.busy=true;s.pauseAt=Date.now();s.info=explain;remember(s);play(0);draw(false,c);
+ let e;const anim=reduceMotion?35:520;
+ while((e=ready(p,s.mask)[0])){
+   await sleep(anim);s.focus=e.j;reveal(s,e.c,e.j);turn.n++;s.best=Math.max(turn.n,s.best);
+   s.info=turn.n+' 連鎖　'+group(p.rows[e.j])+' から '+e.c+' は'+col(value(p,e.c))+'！';draw(false,e.c);play(turn.n)
+ }
+ await sleep(anim);
+ s.start+=Date.now()-s.pauseAt;s.pauseAt=null;s.busy=false;s.focus=-1;
+ if(!s.mask)finish(s);
+ else{s.info=(turn.n?turn.n+'連鎖。':'')+'残る霧は'+s.mask.length+'本。';remember(s)}
+ draw()
+}
+function reveal(s,c,j){
+ const row=s.p.rows[j],known=row.replace(c,''),bit=xor(s.p,known);
+ if(s.mask.indexOf(c)<0||unknown(row,s.mask).length!==1||value(s.p,c)!==bit)throw Error('Invalid deduction');
+ s.log.push({c,j,pre:s.mask});s.mask=s.mask.replace(c,'')
+}
+
+const para=t=>'<p>'+t+'</p>',head=t=>'<h3>'+t+'</h3>',fine=t=>'<p class="small">'+t+'</p>',paper=t=>'<div class="paper">'+t+'</div>',formula=t=>'<div class="equation">'+t+'</div>',detail=(t,x)=>'<details><summary>'+t+'</summary>'+x+'</details>';
+function show(title,body,top=true){
+ $('dtitle').textContent=title;
+ const y=modal.scrollTop,focus=document.activeElement?.dataset.act;
+ $('contents').innerHTML=body;
+ if(!modal.open)modal.showModal();
+ if(top){modal.scrollTop=0;$('close').focus({preventScroll:true})}
+ else{if(focus)$('contents').querySelector('[data-act="'+focus+'"]')?.focus({preventScroll:true});modal.scrollTop=y}
+}
+
+
+function openIndex(){
+ show('ストーリー',fine('第1〜3話は一組ずつ、第4話は魔法、第5話からは組を重ねて推理します。')+stories.map((p,i)=>{
+ const rec=get('組を重ねる.話'+i),mark=rec?(rec.perfect?'✦ 満点':'✓ クリア'):get('stage'+i)!=null?'旧版クリア':'';
+ return button('level'+i,'<span>第'+(i+1)+'話</span>'+p.title+'<em>'+mark+'</em>','stage'+(state.i===i?' here':''))
+ }).join('')+fine('同じ話を選ぶと、プレイ中の盤面に戻ります。'))
+}
+function scoreRules(){
+ return head('使用組数と満点の条件')+para('◇を一つ選ぶたびに使用組数が1増えます。同じ◇をもう一度押すと選択を外せます。<b>選び直しても使用組数は戻りません。</b> 自動連鎖で使った組は数えません。')+
+ para('魔法が最少で、その条件での使用組数も最少、かつヒントなしなら<b>満点</b>です。途中の「 / 」の右は最少の目標値です。')+
+ para('自己ベストは魔法の少なさ、使用組数の少なさ、ヒントなし、最大連鎖の長さ、時間の短さの順で比べます。ヒントを開くと結果と共有文に印が付きます。')+
+ head('初回と自己ベスト')+para('最初の挑戦を「初回」として残します。途中でやり直すと初回は中断と記録されます。何度でも自己ベストを更新できます。')+
+ fine('計時は問題を開いてからクリアまで。音の確認と連鎖演出の間は時計が止まります。日付は日本時間です。新しい日になったら「今日の挑戦」を押してください。')+
+ fine('記録はこのブラウザに保存します。保存できない場合は、閉じるか更新するまで有効です。')
+}
+function help(){
+ show('遊び方',head('◇の数字は、残った霧の本数')+para('◇を一つ選ぶと、菌糸でつながるきのこが光ります。どの組も赤は<b>偶数本</b>。0本でも大丈夫です。')+
+ paper('<div class="examples">'+sprite('red','helpIcon')+' ＋ '+sprite('blue','helpIcon')+' ＋ '+sprite('fog','helpIcon')+'</div>'+para('この組で赤はまだ1本。残りの一本を赤にすれば合計2本です。「1」の◇を選び、分かった色をその場で確定します。'))+
+ head('「1」がなければ組を重ねよう')+para('第5話からは◇を続けて選べます。同じきのこが2回現れたら、2つで消します。たとえば同じきのこが3回現れれば、2つ消えて1つ残ります。赤を2本消しても、青を2本消しても、赤は偶数本のままです。')+
+ paper(formula('<s>A ＋ B</s> ＋ D<br><s>A ＋ B</s> ＋ C<br>↓<br>C ＋ D')+para('AとBは消えて、CとDが残ります。赤が偶数本になるには2本が同じ色ならよいので、Dの色が見えていればCも分かります。'))+
+ para('消えた文字には × が付き、残ったきのこが光ります。<b>霧があと一本</b>になったら「確定」を押しましょう。')+
+ head('魔法で一本だけ確かめる')+para('第4話からは「？」を選んで魔法が使えます。◇を選んでいるときは、先にその選択を外します。候補がいくつもあるときや、推理に迷ったときに使えます。')+
+ fine('第4話から、一つの組で霧が一本だけになると自動で連鎖します。最大連鎖は一度の推理か魔法で自動的に分かった本数。✓ は推理、✦ は魔法、✗ は選び直しです。')+
+ head('今日の挑戦')+para('毎日、一意に解ける問題が出ます。土曜は最初の推理に最低3組、日曜は4組が必要です。')+
+ scoreRules()+legacyScores()+'<div class="center">'+button('close','森に戻る','btn primary')+'</div>')
+}
+function hint(){
+ const s=state,{p,mask}=s;if(!mask)return;
+ markHint();
+ const best=proofPlan(p,mask,!s.manual,s.proofs),step=best.steps[0];
+ let out;
+ if(step.rows.length){
+  const how=step.rows.length===1?'「1」の◇を一つ選びましょう。':step.rows.length+'組を重ねてみましょう。同じ文字が2つずつ消えたあとに、霧が一本だけ残ります。';
+  out=head('次の一本の見つけ方')+para(how)+
+  detail('どの組を使う？',paper(step.rows.map(j=>tags(p,p.rows[j],mask)).join('')))+
+  detail('推理の理由を見る',para(explainProof(p,mask,step.rows)));
+ }else{
+  const n=peel(p,mask.replace(step.c,'')).moves.length;
+  out=head('一本の色を魔法で確かめよう')+para('条件に合う色の並びが '+solutions(p,mask)+' 通りあります。どの組を重ねても、すべての色は決まりません。')+detail('おすすめの一本を見る',para('<b>'+step.c+'</b> を開くと、'+(n?'そこから'+n+'本が自動で分かります。':'次の推理に進めます。')))
+ }
+ show('ヒント',out+fine('今回の記録に「ヒントあり」と表示されます。'))
+}
+function explainProof(p,mask,rows){
+ const z=combineProof(p,mask,rows),n=[...z.left].filter(c=>!mask.includes(c)&&value(p,c)).length;
+ if(!z.c)return '';
+ const start=rows.length===1?'':(z.cancelled?[...z.cancelled].join('・')+' は2つずつ消えます。':'')+'残るのは '+[...z.left].join('・')+'。';
+ if(z.left.length===2){let known=z.left.replace(z.c,'');return start+'赤は0本か2本なので、'+z.c+' と '+known+' は同じ色。'+known+' は'+col(z.bit)+'だから '+z.c+' も'+col(z.bit)+'です。'}
+ return start+'見えている赤は'+n+'本。'+z.c+' を'+col(z.bit)+'にすると、赤は'+(n+z.bit)+'本で偶数になります。'
+}
+
+function tags(p,row,mask=''){
+ return '<div class="examples">'+[...row].map(c=>{const v=mask.includes(c)?-1:value(p,c);return '<span class="tag '+cls(v)+'">'+c+'　'+col(v)+'</span>'}).join('')+'</div>'
+}
+function tabs(){
+ return '<nav class="tabs" aria-label="種明かしのページ">'+['仕掛け','数学','情報通信'].map((name,j)=>button('tab'+j,name,'','aria-pressed="'+(tab===j)+'"')).join('')+'</nav>'
+}
+function choice(prefix,options,sel){
+ return '<div class="chips">'+[...options].map(c=>button(prefix+c,c,'chip','aria-pressed="'+(sel===c)+'"')).join('')+'</div>'
+}
+function read(t=0,step=0){
+ tab=t;pg=step;
+ let {p,mask,manual,log,i}=state;
+ const first=log[0],reference=mask||manual?stories[3]:p;
+ const signal=mask?stories[3]:p;sim={p,signal,ref:reference,idx:0,compare:reference===p?first?.c||p.hide[0]:'A',row:Math.max(0,log.find(e=>e.j>=0)?.j??0),binary:false,erase:signal.hide};
+ updateStudy(true)
+}
+function updateStudy(top=false){
+ let out=tabs();
+ if(tab===0){
+   out+='<div class="stepRow"><span>'+(state.day?'今日の挑戦':'第'+(state.i+1)+'話')+'　/　'+(state.log.length?'今回の盤面':'遊ぶ前の例')+'</span><span>'+(pg+1)+' / 4</span></div>';
+   out+=[firstStep,linksStep,compareStep,stopStep][pg]();
+   out+='<div class="pager">'+(pg?button('back','ひとつ前へ'):button('close','森に戻る'))+button('more',(pg===3?'数学を見る':'続きを見る')+icon('next'),'btn primary')+'</div>'
+ }else out+=tab===1?mathStep():commStep();
+ show('森の種明かし',out,top)
+}
+function firstStep(){
+ const {p,log,manual,mask}=state;
+ let e=log[sim.idx],out=head(!log.length?'まずは一本、どう決める？':manual?'なぜ色が分かった？':'連鎖はどこから始まった？');
+ if(!log.length){
+  return out+para('赤が偶数本になるように、最後の一本を決めます。たとえば第1話の結び目なら……')+paper(tags(stories[0],'ABC','C')+para('Aは赤、Bは青。Cが青だと、赤は1本。Cを赤にすれば、ちょうど2本です。'))+para('こうして分かった一本は、ほかの結び目でも手がかりになります。')+fine('プレイ後にもう一度開くと、自分がたどった順番を一手ずつ確かめられます。')
+ }
+ const trail='<div class="trail">'+log.map((v,j)=>button('move'+j,v.c,(j===sim.idx?'now ':'')+(v.j===-1?'spell':v.j===-2?'proved':''))).join('<i>→</i>')+'</div>';
+ out+=fine('文字を押すと、その一本が分かった瞬間に戻れます。'+(manual?'':' ✓ は推理、✦ は魔法です。'))+trail;
+ if(e.j===-2){
+  const step={rows:e.rows,text:explainProof(p,e.pre,e.rows)};
+  out+=paper('<b>'+(sim.idx+1)+' 手目　✓ '+e.c+' を'+col(value(p,e.c))+'に確定</b>'+step.rows.map(j=>tags(p,p.rows[j],e.pre)).join('')+para(step.text));
+ }else if(e.j===-1){
+  let n=peel(p,e.pre.replace(e.c,'')).moves.length;
+  out+=paper('<b>'+(sim.idx+1)+' 手目　✦ '+e.c+' に魔法</b>'+tags(p,e.c)+para('このとき、霧が一本だけの組はありません。魔法で'+e.c+'の色を教えてもらうと、'+(n?'続けて'+n+'本が分かります。':'まだ一本に絞れる組がなく、ここで止まります。'))+fine('この一手の前後で、条件を満たす色の組み合わせは '+solutions(p,e.pre)+' 通り → '+solutions(p,e.pre.replace(e.c,''))+' 通り。'))
+ }else{
+  let row=p.rows[e.j],n=[...row.replace(e.c,'')].filter(c=>value(p,c)).length;
+  out+=paper('<b>'+(sim.idx+1)+' 手目　結び目'+group(row)+'</b>'+tags(p,row,e.pre)+para('見えている赤は'+n+'本。'+e.c+'は<b>'+col(value(p,e.c))+'</b>で、赤が'+(n+value(p,e.c))+'本になります。')+tags(p,row))
+ }
+ if(log.length>1)out+='<div class="center">'+button('reStep',sim.idx===log.length-1?'最初の一手へ':'次の一手を見る '+icon('next'),'smallBtn')+'</div>';
+ out+=para('組を足し合わせても、霧が一本だけなら色を決められます。'+(state.i===4?'今回は全体を見渡すと、魔法を使う前から答えが一つに絞れます。':''));
+ if(state.i===4)out+=detail('魔法なしで分かる理由',uniqueExplanation());
+ return out
+}
+function linksStep(){
+ const p=state.p,r=p.rows[sim.row],mask=state.log.find(v=>v.j===sim.row)?.pre||p.hide;
+ return head('一本が次の手がかりになる理由')+para('きのこは、いくつもの組に顔を出せます。同じ文字なら、どこでも同じ色です。')+matrix(p,false)+fine('〇 は菌糸でつながる場所、− はつながらない場所。左の行番号を押すと、組が切り替わります。')+paper('<b>結び目 '+group(r)+'</b>'+tags(p,r,mask)+para(unknown(r,mask).length===1?'「？」は一本。赤が偶数本になるように色を決められます。':unknown(r,mask).length?'「？」が複数あるので、この組だけでは色を決められません。':'この組の色はすべて見えています。'))+para('霧が一本の組を見つけ、決まった色をほかの組でも使う。これを繰り返すのが<b>ピーリング復号</b>です。')
+}
+function compareStep(){
+ const p=sim.ref,c=sim.compare,after=p.hide.replace(c,''),result=peel(p,after),left=result.mask,base=p===stories[3],n=solutions(p,p.hide),m=solutions(p,left);
+ let explain=base?'AならB、C、D、Eへとつながります。EならDまで。A・B・Cを含むどの組にも、霧がまだ2本以上あります。':state.i===4?'どこを選んでも2連鎖です。組を重ねれば、魔法を一度も使わずに解けます。':state.i===5?'左のA・B・Cは組を重ねて推理できます。右のF・G・Hには、二つの候補を区別するために一度だけ魔法が必要です。':'自動連鎖が止まっても、組を重ねて推理すれば魔法は必要ありません。';
+ return head('別の一本を開いていたら？')+para((p===state.p?'この盤面の最初に戻って、':'第4話の森で、')+'魔法を使う場所を変えてみましょう。ここでの実験は記録に影響しません。')+
+ choice('try',p.hide,c)+paper('<div class="center"><b>✦ '+c+' から '+result.moves.length+' 連鎖</b></div>'+tags(p,c+result.moves.map(e=>e.c).join(''))+
+ (result.moves.length?fine(result.moves.map(e=>group(p.rows[e.j])+'で'+e.c).join(' → ')):'')+
+ para(left?'残った霧は <b>'+[...left].join('・')+'</b>。推理を使わない場合、残りの魔法は最少 '+plan(p,left).length+' 回です。':'すべての色が分かりました。')+fine('条件に合う候補は '+n+' 通り → '+m+' 通り。'))+
+ (base?detail('第4話の結び目を確認する',formula('A・B　　B・C<br>A・C・D　　D・E')):'')+para(explain)+(p===state.p&&state.proofs?proofChain(p):'')
+}
+function proofChain(p){
+ let mask=p.hide,proofs='';
+ for(const step of proofPlan(p,mask).steps){
+   let next=peel(p,mask.replace(step.c,''));
+   proofs+=paper(para(step.rows.length?step.rows.map(j=>group(p.rows[j])).join(' ＋ ')+'<br>'+explainProof(p,mask,step.rows):'✦ 魔法で '+step.c+' を開きます。')+fine(step.c+' から '+next.moves.length+' 連鎖'));mask=next.mask
+ }
+ return proofs?detail('最少の組数で解く手順を見る',proofs):''
+}
+function uniqueExplanation(){
+ return para('第5話では、A・B・D と A・B・C の組を比べます。共通するAとBの色が何であっても、どちらの組も赤が偶数本なら、<b>CとDは同じ色</b>です。')+tags(stories[4],'ABD','AB')+tags(stories[4],'ABC','ABC')+para('Dは赤。だからCも赤です。B・C・E の組で、CとEは赤なのでBは青。最後にAは赤と分かります。')
+}
+function stopStep(){
+ const p=sim.ref,pre=p.hide,ns=solutions(p,pre);
+ return head('手が止まったら、答えは一つに決まらない？')+para('ピーリング復号は、霧が一本だけの組を探します。霧が残っているのに、どの組にも「一本だけ」がなければ、そこで手が止まります。')+
+ paper('<b>'+(p===state.p?'この盤面':'第4話')+' の最初の霧</b>'+fine(p.rows.map((r,i)=>group(r)+' は'+unknown(r,pre).length+'本').join(' ／ '))+para('どの組も、霧が0本か2本以上。こんな霧の集まりを<b>停止集合</b>と呼びます。最初に見えていた色とすべての条件に合う並びは '+ns+' 通りです。'))+
+ para('候補が複数なら、元の色を知るには追加の情報が必要です。一方、<b>候補が一つでも連鎖は止まる</b>ことがあります。')+
+ (state.i===4?uniqueExplanation():detail('第5話を例に、一つに決まる理由を見る',uniqueExplanation()))+fine('ゲームでは、止まったときに一本の正解を追加で教えてもらう操作を「魔法」と呼びました。')
+}
+function matrix(p,binary){
+ let h='<table class="matrix" aria-label="菌糸のつながり"><thead><tr><th>行</th>'+[...abc.slice(0,p.bits.length)].map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody>';
+ p.rows.forEach((row,j)=>{h+='<tr class="'+(j===sim.row?'hi':'')+'"><th scope="row">'+button('row'+j,j+1,'rowpick'+(j===sim.row?' selected':''),'aria-label="第'+(j+1)+'行、'+row+'"')+'</th>'+[...p.bits].map((_,k)=>row.includes(abc[k])?'<td class="on">'+(binary?'1':'〇')+'</td>':'<td>'+(binary?'0':'−')+'</td>').join('')+'</tr>'});
+ return h+'</tbody></table>'
+}
+function mathStep(){
+ const p=state.p,row=p.rows[sim.row],mask=state.mask;
+ let h=head('菌糸を数字にすると、LDPC符号が見えてくる')+para('赤を <b>1</b>、青を <b>0</b> としましょう。「赤が偶数本」というルールは、組の数字を全部足して2で割ったとき、余りが0になることです。これを<b>偶数パリティ検査</b>といいます。')+
+ formula('1 ⊕ 1 = 0　　1 ⊕ 0 = 1　　0 ⊕ 0 = 0')+fine('⊕ は2で割った余りを取る足し算です。XOR（排他的論理和）とも呼びます。')+
+ head('今の森の検査行列 H')+para('行は結び目、列はきのこ。つながっている場所を1、ほかを0と書きます。左の行番号を押すと、下の式が変わります。')+
+ matrix(p,true)+paper('<b>結び目 '+group(row)+'</b>'+tags(p,row,mask)+formula([...row].join(' ⊕ ')+' = 0<br>'+[...row].map(c=>mask.includes(c)?'？':value(p,c)).join(' ⊕ ')+' = 0')+fine('行列の1は「接続あり」。きのこの色を表す1とは役割が違います。'))+
+ head('なぜ「低密度」？')+para('たとえば1万本のきのこがあり、一つの結び目が6本だけを見ているとします。検査行列の各行には、1が6個、0が9,994個。1の割合はわずか <b>0.06%</b> です。')+
+ para('このように1がまばらな検査行列をもつ符号が、<b>低密度パリティ検査符号</b>（Low-Density Parity-Check code、略してLDPC符号）です。ゲームの盤面は仕組みを見渡せるよう小さくした模型です。')+
+ detail('もう少し数学で見る',para('きのこの色を並べた列ベクトルを x とします。すべての偶数条件を、0と1の世界（有限体 𝔽₂）でまとめると、')+formula('H x = 0　　C = { x ∈ 𝔽₂ⁿ | H x = 0 }')+para('条件を満たす並びが符号語で、その集合 C が二元線形符号です。霧の位置を E、見える位置を K とすると、H からそれぞれの位置の列を抜き出した行列を H<sub>E</sub>、H<sub>K</sub> と書けば、未知の色は H<sub>E</sub> x<sub>E</sub> = H<sub>K</sub> x<sub>K</sub> を満たします。')+para('ピーリング復号は、未知の項が一つだけの式を見つけて代入する方法です。H<sub>E</sub> が列フルランクでも、そのような式がないことがあります。第5話では二つの式を足すと A と B が消え、C = D が残ります。')+formula('(A ⊕ B ⊕ D) ⊕ (A ⊕ B ⊕ C) = 0<br>C ⊕ D = 0'))+
+ detail('タナーグラフとは？',para('きのこを変数ノード、結び目を検査ノードと呼び、H の1に対応する二つのノードを線でつないだ二部グラフです。森の菌糸が、このグラフの辺です。少ないつながりをたどって、局所的な計算を繰り返せます。'))+
+ '<div class="pager">'+button('why','仕掛けに戻る')+button('comm','通信で試す '+icon('next'),'btn primary')+'</div>';
+ return h
+}
+function compareLoss(){
+ const p=stories[3],a=sim.only||'A',lost=p.hide.replace(a,''),r=peel(p,lost);
+ return head('同じ4本が消えても？')+para('第4話の5本で、Aだけが届いたときと、Eだけが届いたときを比べてみましょう。')+
+ paper('<div class="chips">'+['A','E'].map(c=>button('only'+c,c+' だけ届く','chip','aria-pressed="'+(a===c)+'"')).join('')+'</div>'+tags(p,p.hide,lost)+'<div class="center">↓　'+r.moves.length+' 本を復元</div>'+tags(p,p.hide,r.mask)+para(a==='A'?'AからBが、BからCが分かります。AとCでDも分かり、最後にEまで届きました。':'EからDは分かります。残るA・B・Cは、すべて赤でもすべて青でも偶数のルールを満たすので、どちらが元の色か決められません。'))+
+ para('消える位置だけで、復元できる本数が変わりました。どんな組を作るかが、符号設計の要点の一つです。')
+}
+function commStep(){
+ const p=sim.signal,m=sim.erase,{moves,mask}=peel(p,m),keys=abc.slice(0,p.bits.length);
+ let text=mask?'まだ <b>'+[...mask].join('・')+'</b> が残ります。'+(solutions(p,mask)===1?'全条件を合わせると答えは一通りですが、一本ずつの復元はここで止まります。':'受け取った情報だけでは、候補が '+solutions(p,mask)+' 通り残ります。'):m?'すべて元に戻りました。':'すべてそのまま届きました。';
+ return head('送った数字が、途中で消えたら？')+para('送る前に、いくつかの数字を付け足して、どの組でも1の数が偶数になるようにします。たとえば「1・0」に「1」を足して「1・0・1」にしておけば、途中で一つ消えても残りの二つから戻せます。')+
+ para('この森では、届いた色は正しく、消えた場所は「？」で分かります。これが<b>二元消失通信路（BEC）</b>の考え方です。')+
+ head('自分で消してみる')+fine('下の「通信路」で文字を押し、消す位置を変えてみましょう。ゲームの進行には影響しません。')+
+ paper('<b>送信側</b>　'+(p===state.p?'今の森':'第4話')+'の色の並び'+
+ '<div class="bits" style="margin:8px 0 17px">'+[...p.bits].map(b=>'<span>'+b+'</span>').join('')+'</div><b>通信路</b>　？ は消失（'+m.length+'か所）'+
+ '<div class="bits" style="margin:8px 0 12px">'+[...keys].map(c=>button('bit'+c,'<small>'+c+'</small>'+(m.includes(c)?'？':value(p,c)),'cell'+(m.includes(c)?' gap':''),'aria-label="'+c+'を'+(m.includes(c)?'戻す':'消す')+'" aria-pressed="'+m.includes(c)+'"')).join('')+'</div>'+
+ '<div class="center">'+button('clear','全部届ける','smallBtn')+' '+button('orig','初期状態に戻す','smallBtn')+'</div><div class="explore"><b>受信側</b>　ピーリング復号の結果</div>'+
+ '<div class="bits">'+[...keys].map(c=>'<span class="'+(mask.includes(c)?'lost':m.includes(c)?'fixed':'')+'">'+(mask.includes(c)?'？':value(p,c))+'</span>').join('')+'</div>'+
+ (moves.length?fine('復元順　'+moves.map(e=>e.c).join(' → ')):'')+para(text))+
+ compareLoss()+
+ detail('「うそつききのこ」との違い',para('前作は、間違った回答がどこにあるかも隠れていました。今回は消えた位置が見えています。前者は「誤り」、後者は「消失」です。実際のLDPC復号では、受け取った値に誤りの可能性があるとき、0と1のどちららしいかという情報をやり取りする方法も使います。')+para('<a target="_blank" rel="noopener noreferrer" href="https://rpy1914.github.io/kinoko/">うそつききのこで遊ぶ ↗</a>'))+
+ detail('実際の通信でも魔法を使える？',para('この実験では受信側は、消えていない数字と偶数のルールだけを使っています。ゲームの魔法は、送信側に一つの値を再送してもらうような、外から情報を補う操作です。再送するには、送り手に頼める仕組みが必要です。'))+
+ detail('さらに読みたい方へ',para('<a target="_blank" rel="noopener noreferrer" href="https://pfister.ee.duke.edu/courses/ece590_ecc/graphical.pdf">H. D. Pfister, Graphical Representations of Error-Correcting Codes（英語・PDF）</a>')+fine('タナーグラフ、ピーリング復号、停止集合を学べます。'))+
+ '<div class="pager">'+button('math','数学に戻る')+button('close','森に戻る','btn primary')+'</div>'
+}
+
+
+
+function shareLink(){
+ try{
+ const u=new URL(location.href);
+ if(!/^https?:$/.test(u.protocol)||/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(u.hostname))return '';
+ u.search='';u.hash='today';u.pathname=u.pathname.replace(/\/index\.html?$/i,'/');
+ return u.href
+ }catch{return ''}
+}
+function summaryText(s,rec){
+ const url=shareLink();
+ return ['あと一本ダケ　今日の挑戦 '+s.day+'　'+(rec.first?'初回':'再挑戦'),
+  '魔法 '+rec.magic+'回・使用 '+rec.groups+'組・'+(rec.hint?'ヒントあり':'ヒントなし')+'　'+time(rec.taken),
+  rec.trail.map(([icon,n,count])=>icon==='✗'?'✗':icon+(icon==='✓'?count+'組':'')+'→'+n+'連鎖').join('　'),
+  '最大 '+rec.best+'連鎖　'+(rec.perfect?'満点！':'クリア！'),
+  '#あと一本ダケ',url].filter(Boolean).join('\n')
+}
+async function share(first=false){
+ let s=state;if(!s.day||(!first&&s.mask))return;
+ const rec=first?s.book.first:s.result;
+ if(!rec||rec.stopped)return;
+ const summary=summaryText(s,rec);
+ let m=$(first?'firstmsg':'sharemsg');
+ try{
+ if(navigator.share&&(!navigator.canShare||navigator.canShare({text:summary}))){await navigator.share({text:summary});return}
+ await navigator.clipboard.writeText(summary);m.textContent='結果をコピーしました。'
+ }catch(e){
+ if(e.name==='AbortError')return;
+ let field=document.createElement('textarea');field.value=summary;field.readOnly=true;field.style.cssText='width:100%;height:7em;margin-top:8px';m.textContent='下の結果をコピーして共有できます。';m.append(field);field.select()
+ }
+}
+
+document.addEventListener('click',e=>{
+ let el=e.target.closest('button[data-act]');if(!el||el.disabled)return;
+ let a=el.dataset.act;
+ if(a==='sound'){sound=!sound;put('sound',sound);setSound();play(3);return}
+ if(a==='close'){if(pending)answerSound(false);modal.close();return}
+ if(state.busy)return;
+ if(a==='story'){gotoLevel(lvl,false);return}
+ if(a==='today'){gotoLevel(-1,false);return}
+ if(a==='reset'||a==='confirmReset'){restart(a==='confirmReset');return}
+ if(a==='quiet'||a==='loud'){answerSound(a==='loud');modal.close();return}
+  if(a==='records'){records();return}
+ if(a==='shareFirst'){share(true);return}
+ if(a==='undo'||a==='deselect'){release();return}
+  if(a==='next'){gotoLevel(state.i===6?-1:state.i+1);return}
+ if(a==='help'){help();return}
+ if(a==='hint'){hint();return}
+ if(a==='index'){openIndex();return}
+ if(a==='prove'||a==='cast'){commitProof(a==='cast');return}
+  if(a==='share'){share();return}
+ if(a==='why'||a==='math'||a==='comm'){read(['why','math','comm'].indexOf(a));return}
+ if(a.startsWith('level')){let j=+a.slice(5);gotoLevel(j,state.i!==j);return}
+  if(/^n[A-I]$/.test(a)){select(a[1]);return}
+ if(/^k\d+$/.test(a)){inspect(+a.slice(1));return}
+ if(!sim)return;
+ if(a.startsWith('tab')){read(+a.slice(-1));return}
+ if(a==='more'){if(pg===3)read(1);else {pg++;updateStudy(true)}return}
+ if(a==='back'){pg--;updateStudy(true);return}
+ if(a==='reStep'){sim.idx=(sim.idx+1)%state.log.length}
+ else if(a.startsWith('move'))sim.idx=+a.slice(4);
+ else if(a.startsWith('row'))sim.row=+a.slice(3);
+ else if(a.startsWith('try'))sim.compare=a.slice(-1);
+ else if(a.startsWith('bit')){let c=a.slice(-1);sim.erase=sim.erase.includes(c)?sim.erase.replace(c,''):[...sim.erase,c].sort().join('')}
+ else if(a==='clear')sim.erase='';
+ else if(a==='orig')sim.erase=sim.signal.hide;
+ else if(a.startsWith('only'))sim.only=a.slice(-1);
+ else return;
+ updateStudy()
+});
+modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
+
+$('story').innerHTML=icon('book')+' ストーリー';$('today').innerHTML=icon('day')+' 今日の挑戦';$('help').innerHTML=icon('help')+'<span>遊び方</span>';$('close').innerHTML=icon('x');$('links').innerHTML=button('why','仕掛け','')+button('math','数学・LDPC符号','')+button('comm','情報通信','');
+setSound();gotoLevel(location.hash==='#today'?-1:0,false);addEventListener('hashchange',()=>{if(location.hash==='#today'&&!state.busy)gotoLevel(-1,false)});
+setInterval(()=>{const t=$('clock');if(t&&state.day&&state.taken==null&&t.textContent!==time(seconds(state)))t.textContent=time(seconds(state))},500);
+let lastWidth=board.clientWidth,lastHeight=board.clientHeight;
+new ResizeObserver(()=>{if(lastWidth!==board.clientWidth||lastHeight!==board.clientHeight){lastWidth=board.clientWidth;lastHeight=board.clientHeight;draw()}}).observe(board);
+</script></body></html>
